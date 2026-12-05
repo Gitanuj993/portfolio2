@@ -1,37 +1,56 @@
 import React from 'react';
 import { SiteSettings } from '../types';
-import { Compass, Cpu, Layers, BookCheck, Terminal } from 'lucide-react';
+import { Compass, Layers } from 'lucide-react';
 
 interface AboutProps {
   settings: SiteSettings;
 }
 
 export const About: React.FC<AboutProps> = ({ settings }) => {
-  const interestedAreas = [
-    { name: 'Distributed Systems', desc: 'Consensus protocols, Raft, fault tolerance, replication' },
-    { name: 'Backend Engineering', desc: 'Predictable latency, connection pooling, high-load async I/O' },
-    { name: 'Developer Tools', desc: 'AST compilers, execution profilers, reproducible CI pipelines' },
-    { name: 'Data & Vector Retrieval', desc: 'SIMD kernels, columnar storage, embedding indexing' },
-    { name: 'Software Architecture', desc: 'Clean boundaries, idempotency, failure mode analysis' }
+  const whatIBring = [
+    {
+      name: 'Problem Solving & CS Fundamentals',
+      desc: 'Breaking real-world problems into manageable tasks with OOP, Data Structures, Algorithms, and database mastery.',
+    },
+    {
+      name: 'Backend Engineering & APIs',
+      desc: 'Designing FastAPI & Node.js REST APIs with clean authentication, validation, error handling, and third-party integrations.',
+    },
+    {
+      name: 'Database Design & SQL',
+      desc: 'Relational modeling, joins, indexes, normalization, and query optimization across PostgreSQL, MySQL, and Supabase.',
+    },
+    {
+      name: 'Full-Stack Product Development',
+      desc: 'Turning concepts and user requirements into responsive React.js & Tailwind CSS applications deployed to production.',
+    },
+    {
+      name: 'Applied AI & Machine Learning',
+      desc: 'Data preprocessing with NumPy/Pandas, predictive modeling in Scikit-learn, and practical AI API integration.',
+    },
+    {
+      name: 'Analytical Thinking & Iteration',
+      desc: 'Debugging unexpected behavior, tracing root causes, and improving continuously through experimentation and feedback.',
+    },
   ];
 
   const philosophies = [
     {
-      title: 'Simplicity over cleverness',
-      body: 'Clever code is difficult to reason about under pressure at 2:00 AM. Clear, straightforward code with clean boundaries will always outperform esoteric tricks in production.'
+      title: 'Understand why it works',
+      body: "Good engineering isn't just making code work—it is understanding how systems behave under the hood, recognizing their limits, and anticipating failure modes.",
     },
     {
-      title: 'Mechanical sympathy',
-      body: 'Understanding hardware hierarchies, CPU caches, and OS kernel schedulers yields orders of magnitude higher performance gains than micro-optimizing high-level syntax.'
+      title: 'Strong fundamentals over shortcuts',
+      body: 'Solid mastery of Data Structures, Algorithms, OOP, and relational databases provides a durable foundation as tools and frameworks evolve.',
     },
     {
-      title: 'Explicit failure boundaries',
-      body: 'Every network call will eventually fail; every disk write will eventually stall. Robust systems anticipate partitioning and fail gracefully with bounded backpressure.'
+      title: 'Practical implementation',
+      body: 'Passive learning only goes so far. Real understanding comes from shipping working products like LaptopCheck, Create-Resumes, and PRAVYON.',
     },
     {
-      title: 'Measure before tuning',
-      body: 'Never optimize based on intuition. Measure P99 distributions, profile allocators with flame graphs, and verify that empirical results match mental models.'
-    }
+      title: 'Feedback-driven improvement',
+      body: 'Iterating on real feedback and debugging root causes analytically rather than stopping the moment a feature first compiles.',
+    },
   ];
 
   return (
@@ -40,10 +59,10 @@ export const About: React.FC<AboutProps> = ({ settings }) => {
         {/* Section Header */}
         <div className="mb-14">
           <p className="text-xs uppercase tracking-widest text-[#666666] font-semibold mb-2">
-            01 &middot; Background & Ethos
+            05 &middot; Background &amp; Philosophy
           </p>
           <h2 className="text-2xl sm:text-3xl font-semibold tracking-tight text-[#171717]">
-            About & Engineering Focus
+            About Me &amp; Engineering Philosophy
           </h2>
         </div>
 
@@ -60,19 +79,19 @@ export const About: React.FC<AboutProps> = ({ settings }) => {
             {/* Education Highlight */}
             <div className="pt-6 border-t border-[#E5E5E0]">
               <h3 className="text-xs uppercase tracking-wider text-[#666666] font-mono mb-3">
-                Academic Background
+                Academic Focus
               </h3>
               <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-1">
                 <div>
                   <h4 className="text-base font-semibold text-[#171717]">
-                    B.S. in Computer Science
+                    Computer Science &amp; Engineering
                   </h4>
                   <p className="text-sm text-[#555555]">
-                    Focus in Distributed Systems & Computer Architecture
+                    Backend Engineering, Full-Stack Development, AI/ML &amp; System Design
                   </p>
                 </div>
-                <span className="text-xs font-mono text-[#666666] shrink-0">
-                  Graduated with Honors &middot; 2025
+                <span className="text-xs font-mono text-[#1B4332] font-semibold shrink-0">
+                  SWE Internships &amp; SDE Roles
                 </span>
               </div>
             </div>
@@ -80,7 +99,7 @@ export const About: React.FC<AboutProps> = ({ settings }) => {
             {/* Engineering Philosophy */}
             <div className="pt-6 border-t border-[#E5E5E0]">
               <h3 className="text-xs uppercase tracking-wider text-[#666666] font-mono mb-4">
-                Core Engineering Tenets
+                Engineering Philosophy
               </h3>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                 {philosophies.map((item, idx) => (
@@ -95,16 +114,22 @@ export const About: React.FC<AboutProps> = ({ settings }) => {
                   </div>
                 ))}
               </div>
+              <div className="mt-6 p-4 bg-white border-l-2 border-[#1B4332] text-xs text-[#444444] leading-relaxed">
+                <span className="font-mono uppercase text-[11px] font-semibold text-[#171717] mr-2">
+                  Long-Term Goal:
+                </span>
+                To grow into an engineer capable of understanding complex systems deeply, solving meaningful problems, and building technology that creates measurable value.
+              </div>
             </div>
           </div>
 
-          {/* Right Column: Currently & Focus Areas */}
+          {/* Right Column: Currently & What I Bring */}
           <div className="lg:col-span-5 flex flex-col gap-8">
             {/* Currently Block */}
             <div className="bg-white border border-[#DCDCDC] p-6 rounded-sm shadow-2xs space-y-5">
               <h3 className="text-xs uppercase tracking-wider text-[#171717] font-semibold flex items-center gap-2">
                 <Compass className="w-3.5 h-3.5 text-[#1B4332]" />
-                Current Trajectory
+                Currently Exploring &amp; Building
               </h3>
 
               <div className="space-y-4 text-xs">
@@ -131,15 +156,15 @@ export const About: React.FC<AboutProps> = ({ settings }) => {
               </div>
             </div>
 
-            {/* Technical Interests */}
+            {/* What I Bring */}
             <div className="bg-white border border-[#DCDCDC] p-6 rounded-sm shadow-2xs space-y-4">
               <h3 className="text-xs uppercase tracking-wider text-[#171717] font-semibold flex items-center gap-2">
                 <Layers className="w-3.5 h-3.5 text-[#1B4332]" />
-                Primary Technical Interests
+                What I Bring
               </h3>
 
               <ul className="space-y-3">
-                {interestedAreas.map((area, idx) => (
+                {whatIBring.map((area, idx) => (
                   <li key={idx} className="text-xs">
                     <div className="font-semibold text-[#171717]">{area.name}</div>
                     <div className="text-[#666666] mt-0.5 leading-relaxed">{area.desc}</div>

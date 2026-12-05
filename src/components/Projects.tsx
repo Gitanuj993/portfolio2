@@ -2,20 +2,24 @@ import React, { useState, useEffect } from 'react';
 import { Project } from '../types';
 import { api } from '../services/api';
 import { ProjectModal } from './ProjectModal';
-import { Github, ExternalLink, ArrowRight, Layers, SlidersHorizontal } from 'lucide-react';
+import { Github, ExternalLink, ArrowRight, Play } from 'lucide-react';
 
 interface ProjectsProps {
   initialProjects?: Project[];
+  onLaunchDemo?: (demoSlug: string) => void;
 }
 
-export const Projects: React.FC<ProjectsProps> = ({ initialProjects }) => {
+export const Projects: React.FC<ProjectsProps> = ({ initialProjects, onLaunchDemo }) => {
   const [projects, setProjects] = useState<Project[]>(initialProjects || []);
   const [filter, setFilter] = useState<string>('all');
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
   const [loading, setLoading] = useState(!initialProjects);
 
   useEffect(() => {
-    if (!initialProjects) {
+    if (initialProjects && initialProjects.length > 0) {
+      setProjects(initialProjects);
+      setLoading(false);
+    } else {
       api.getProjects().then((data) => {
         setProjects(data);
         setLoading(false);
@@ -27,8 +31,9 @@ export const Projects: React.FC<ProjectsProps> = ({ initialProjects }) => {
     if (filter === 'all') return true;
     if (filter === 'featured') return p.featured;
     if (filter === 'opensource') return p.status === 'Open Source';
-    if (filter === 'backend') return p.category === 'Backend & Systems';
     if (filter === 'devtools') return p.category === 'Developer Tools';
+    if (filter === 'frontend') return p.category === 'Web & Frontend';
+    if (filter === 'ml') return p.category === 'Machine Learning';
     return true;
   });
 
@@ -39,17 +44,16 @@ export const Projects: React.FC<ProjectsProps> = ({ initialProjects }) => {
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
           <div>
             <p className="text-xs uppercase tracking-widest text-[#666666] font-semibold mb-2">
-              03 &middot; Engineering Showcase
+              02 &middot; Selected Projects &amp; Engineering Showcase
             </p>
             <h2 className="text-2xl sm:text-3xl font-semibold tracking-tight text-[#171717]">
-              Selected Systems & Projects
+              Selected Projects &amp; Systems
             </h2>
             <p className="text-sm text-[#666666] mt-2 max-w-xl">
-              Production services, distributed systems prototypes, and developer tooling built with an emphasis on low overhead and reliability.
+              Backend APIs, full-stack web applications, browser diagnostics, and applied AI/ML projects built from first principles.
             </p>
           </div>
 
-          {/* Interactive filter segmented control */}
           <div className="inline-flex items-center p-1 bg-white border border-[#DCDCDC] rounded-sm gap-1 self-start md:self-auto overflow-x-auto max-w-full">
             <button
               onClick={() => setFilter('all')}
@@ -68,20 +72,28 @@ export const Projects: React.FC<ProjectsProps> = ({ initialProjects }) => {
               Featured
             </button>
             <button
-              onClick={() => setFilter('backend')}
-              className={`px-3 py-1.5 text-xs font-medium rounded-xs transition-colors whitespace-nowrap ${
-                filter === 'backend' ? 'bg-[#171717] text-white' : 'text-[#666666] hover:text-[#171717]'
-              }`}
-            >
-              Backend & Systems
-            </button>
-            <button
               onClick={() => setFilter('devtools')}
               className={`px-3 py-1.5 text-xs font-medium rounded-xs transition-colors whitespace-nowrap ${
                 filter === 'devtools' ? 'bg-[#171717] text-white' : 'text-[#666666] hover:text-[#171717]'
               }`}
             >
               Developer Tools
+            </button>
+            <button
+              onClick={() => setFilter('frontend')}
+              className={`px-3 py-1.5 text-xs font-medium rounded-xs transition-colors whitespace-nowrap ${
+                filter === 'frontend' ? 'bg-[#171717] text-white' : 'text-[#666666] hover:text-[#171717]'
+              }`}
+            >
+              Web &amp; Frontend
+            </button>
+            <button
+              onClick={() => setFilter('ml')}
+              className={`px-3 py-1.5 text-xs font-medium rounded-xs transition-colors whitespace-nowrap ${
+                filter === 'ml' ? 'bg-[#171717] text-white' : 'text-[#666666] hover:text-[#171717]'
+              }`}
+            >
+              Machine Learning
             </button>
             <button
               onClick={() => setFilter('opensource')}
@@ -116,10 +128,9 @@ export const Projects: React.FC<ProjectsProps> = ({ initialProjects }) => {
                   }`}
                 >
                   <div>
-                    {/* Top Meta Line: Zero-pill discipline */}
                     <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-mono text-[#666666] mb-3">
                       <div className="flex items-center gap-2">
-                        <span className="font-semibold text-[#171717]">{project.year}</span>
+                        <span className="font-semibold text-[#171717] tabular-nums">{project.year}</span>
                         <span aria-hidden="true">&middot;</span>
                         <span className="text-[#1B4332] font-semibold">{project.status}</span>
                         <span aria-hidden="true">&middot;</span>
@@ -127,22 +138,19 @@ export const Projects: React.FC<ProjectsProps> = ({ initialProjects }) => {
                       </div>
                       {project.featured && (
                         <span className="text-[11px] font-mono text-[#1B4332] tracking-wider uppercase">
-                          Featured Work
+                          Featured Project
                         </span>
                       )}
                     </div>
 
-                    {/* Title */}
                     <h3 className="text-xl sm:text-2xl font-semibold text-[#171717] tracking-tight mb-2.5">
                       {project.name}
                     </h3>
 
-                    {/* Short Description */}
                     <p className="text-sm text-[#444444] leading-relaxed mb-4 max-w-3xl">
                       {project.description}
                     </p>
 
-                    {/* Problem Solved summary */}
                     <div className="mb-6 text-xs text-[#555555] bg-[#F9F9F8] border-l-2 border-[#1B4332] p-3 max-w-3xl leading-relaxed">
                       <span className="font-semibold text-[#171717] mr-1.5 font-mono">
                         Challenge:
@@ -150,7 +158,6 @@ export const Projects: React.FC<ProjectsProps> = ({ initialProjects }) => {
                       {project.problemSolved}
                     </div>
 
-                    {/* Technology tags: unboxed clean font-mono */}
                     <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 mb-6 text-xs font-mono text-[#444444]">
                       <span className="text-[#888888] text-[11px]">Stack:</span>
                       {project.technologies.map((tech, idx) => (
@@ -163,7 +170,7 @@ export const Projects: React.FC<ProjectsProps> = ({ initialProjects }) => {
 
                   {/* Bottom Actions */}
                   <div className="flex flex-wrap items-center justify-between gap-4 pt-4 border-t border-[#F0F0EE]">
-                    <div className="flex items-center gap-4">
+                    <div className="flex flex-wrap items-center gap-4">
                       {project.githubUrl && (
                         <a
                           href={project.githubUrl}
@@ -187,13 +194,23 @@ export const Projects: React.FC<ProjectsProps> = ({ initialProjects }) => {
                           <span>Live System</span>
                         </a>
                       )}
+
+                      {project.demoSlug && onLaunchDemo && (
+                        <button
+                          onClick={() => onLaunchDemo(project.demoSlug!)}
+                          className="inline-flex items-center gap-1.5 text-xs font-medium text-[#1B4332] hover:text-[#171717] transition-colors"
+                        >
+                          <Play className="w-3.5 h-3.5" />
+                          <span>Run Interactive Sandbox</span>
+                        </button>
+                      )}
                     </div>
 
                     <button
                       onClick={() => setSelectedProject(project)}
                       className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#1B4332] hover:underline underline-offset-4"
                     >
-                      <span>Architecture Breakdown</span>
+                      <span>Project Details</span>
                       <ArrowRight className="w-3.5 h-3.5" />
                     </button>
                   </div>
@@ -204,10 +221,10 @@ export const Projects: React.FC<ProjectsProps> = ({ initialProjects }) => {
         )}
       </div>
 
-      {/* Project Detail Modal */}
       <ProjectModal
         project={selectedProject}
         onClose={() => setSelectedProject(null)}
+        onLaunchDemo={onLaunchDemo}
       />
     </section>
   );

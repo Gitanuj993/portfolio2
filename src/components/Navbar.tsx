@@ -1,17 +1,22 @@
 import React, { useState } from 'react';
 import { useRouter } from '../hooks/useRouter';
 import { SiteSettings } from '../types';
-import { Menu, X, ArrowUpRight, Github, Linkedin, FileText } from 'lucide-react';
+import { Menu, X, Github, Linkedin, Terminal } from 'lucide-react';
 
 interface NavbarProps {
   settings: SiteSettings;
+  onOpenTerminal?: () => void;
 }
 
-export const Navbar: React.FC<NavbarProps> = ({ settings }) => {
+export const Navbar: React.FC<NavbarProps> = ({ settings, onOpenTerminal }) => {
   const { path, navigate, scrollToSection } = useRouter();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
-  const handleNavClick = (e: React.MouseEvent<HTMLAnchorElement>, target: string, isHash: boolean) => {
+  const handleNavClick = (
+    e: React.MouseEvent<HTMLAnchorElement>,
+    target: string,
+    isHash: boolean
+  ) => {
     e.preventDefault();
     if (isHash) {
       scrollToSection(target);
@@ -24,112 +29,84 @@ export const Navbar: React.FC<NavbarProps> = ({ settings }) => {
   return (
     <>
       <header className="sticky top-0 z-40 w-full bg-[#F4F4F2]/95 backdrop-blur-sm border-b border-[#DCDCDC] transition-all">
-        <div className="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between">
-          {/* Zone 1: Single Wordmark */}
+        <div className="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between gap-4">
+          {/* Zone 1: Single Text Wordmark */}
           <a
             href="/"
             onClick={(e) => handleNavClick(e, '/', false)}
-            className="text-base font-semibold tracking-tight text-[#171717] hover:text-[#1B4332] transition-colors focus-visible:outline-2 focus-visible:outline-[#1B4332]"
+            className="text-base font-semibold tracking-tight text-[#171717] hover:text-[#1B4332] transition-colors whitespace-nowrap shrink-0"
           >
             {settings.name}
           </a>
 
-          {/* Zone 2: Navigation Links */}
-          <nav className="hidden md:flex items-center gap-7 text-[13px] font-medium text-[#666666]">
+          {/* Zone 2: Clean Single-Line Navigation Links */}
+          <nav className="hidden md:flex items-center gap-6 text-[13px] font-medium text-[#666666]">
             <a
-              href="/"
-              onClick={(e) => handleNavClick(e, '/', false)}
-              className={`hover:text-[#171717] transition-colors ${path === '/' ? 'text-[#171717]' : ''}`}
+              href="/demonstrations"
+              onClick={(e) => handleNavClick(e, '/demonstrations', false)}
+              className={`hover:text-[#171717] transition-colors whitespace-nowrap ${
+                path === '/demonstrations' ? 'text-[#171717] font-semibold' : ''
+              }`}
             >
-              Home
-            </a>
-            <a
-              href="#about"
-              onClick={(e) => handleNavClick(e, 'about', true)}
-              className="hover:text-[#171717] transition-colors"
-            >
-              About
+              Live Demos
             </a>
             <a
               href="#projects"
               onClick={(e) => handleNavClick(e, 'projects', true)}
-              className="hover:text-[#171717] transition-colors"
+              className="hover:text-[#171717] transition-colors whitespace-nowrap"
             >
               Projects
             </a>
             <a
-              href="#experience"
-              onClick={(e) => handleNavClick(e, 'experience', true)}
-              className="hover:text-[#171717] transition-colors"
-            >
-              Experience
-            </a>
-            <a
-              href="#skills"
-              onClick={(e) => handleNavClick(e, 'skills', true)}
-              className="hover:text-[#171717] transition-colors"
-            >
-              Skills
-            </a>
-            <a
               href="/blog"
               onClick={(e) => handleNavClick(e, '/blog', false)}
-              className={`hover:text-[#171717] transition-colors ${path.startsWith('/blog') ? 'text-[#171717] font-semibold' : ''}`}
+              className={`hover:text-[#171717] transition-colors whitespace-nowrap ${
+                path.startsWith('/blog') ? 'text-[#171717] font-semibold' : ''
+              }`}
             >
-              Blog
+              Writing
             </a>
             <a
-              href="#contact"
-              onClick={(e) => handleNavClick(e, 'contact', true)}
-              className="hover:text-[#171717] transition-colors"
+              href="/hire-me"
+              onClick={(e) => handleNavClick(e, '/hire-me', false)}
+              className={`hover:text-[#171717] transition-colors whitespace-nowrap ${
+                path === '/hire-me' || path === '/opportunities' ? 'text-[#171717] font-semibold' : ''
+              }`}
             >
-              Contact
+              Hire Me
             </a>
           </nav>
 
-          {/* Zone 3: Actions & Links */}
-          <div className="hidden lg:flex items-center gap-4">
-            <a
-              href={settings.resumeUrl}
-              target="_blank"
-              rel="noreferrer"
-              className="flex items-center gap-1 text-[13px] font-medium text-[#666666] hover:text-[#171717] transition-colors"
-            >
-              <FileText className="w-3.5 h-3.5" />
-              <span>Resume</span>
-            </a>
+          {/* Zone 3: 1-2 Primary Actions */}
+          <div className="hidden md:flex items-center gap-2.5 shrink-0">
+            {onOpenTerminal && (
+              <button
+                type="button"
+                onClick={onOpenTerminal}
+                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-[11px] font-mono text-[#555555] hover:text-[#171717] bg-white border border-[#DCDCDC] hover:border-[#171717] rounded-xs transition-colors whitespace-nowrap"
+                title="Open Interactive Terminal Mode (⌘K)"
+                aria-label="Open Terminal Mode"
+              >
+                <Terminal className="w-3.5 h-3.5 text-[#1B4332]" />
+                <span>CLI</span>
+              </button>
+            )}
+
             <a
               href={settings.githubUrl}
               target="_blank"
               rel="noreferrer"
-              className="text-[#666666] hover:text-[#171717] transition-colors p-1"
+              className="text-[#666666] hover:text-[#171717] transition-colors p-1.5"
               aria-label="GitHub Profile"
             >
               <Github className="w-4 h-4" />
             </a>
-            <a
-              href={settings.linkedinUrl}
-              target="_blank"
-              rel="noreferrer"
-              className="text-[#666666] hover:text-[#171717] transition-colors p-1"
-              aria-label="LinkedIn Profile"
-            >
-              <Linkedin className="w-4 h-4" />
-            </a>
-
-            <div className="h-4 w-[1px] bg-[#DCDCDC] mx-1" aria-hidden="true" />
 
             <button
-              onClick={() => {
-                if (path !== '/') {
-                  navigate('/#contact');
-                } else {
-                  scrollToSection('contact');
-                }
-              }}
-              className="px-3.5 py-1.5 text-[13px] font-medium text-white bg-[#171717] hover:bg-[#1B4332] rounded transition-colors whitespace-nowrap"
+              onClick={() => navigate('/contact')}
+              className="px-4 py-2 text-xs font-medium text-white bg-[#171717] hover:bg-[#1B4332] rounded-xs transition-colors whitespace-nowrap shrink-0"
             >
-              Let&apos;s Connect
+              Start Conversation
             </button>
           </div>
 
@@ -149,103 +126,106 @@ export const Navbar: React.FC<NavbarProps> = ({ settings }) => {
 
       {/* Mobile Menu Panel */}
       {mobileMenuOpen && (
-        <div className="fixed inset-0 top-16 z-30 bg-[#F4F4F2] md:hidden border-b border-[#DCDCDC] overflow-y-auto animate-in fade-in slide-in-from-top-2 duration-200">
+        <div className="fixed inset-0 top-16 z-30 bg-[#F4F4F2] md:hidden border-b border-[#DCDCDC] overflow-y-auto animate-in fade-in slide-in-from-top-2 duration-150">
           <div className="max-w-md mx-auto px-6 py-8 flex flex-col gap-6">
-            <div className="flex flex-col gap-4 text-base font-medium text-[#171717]">
+            <div className="flex flex-col gap-3.5 text-base font-medium text-[#171717]">
               <a
                 href="/"
                 onClick={(e) => handleNavClick(e, '/', false)}
-                className="py-1 border-b border-[#E5E5E0] hover:text-[#1B4332]"
+                className="py-1.5 border-b border-[#E5E5E0] hover:text-[#1B4332]"
               >
-                Home
+                Home Overview
               </a>
               <a
-                href="#about"
-                onClick={(e) => handleNavClick(e, 'about', true)}
-                className="py-1 border-b border-[#E5E5E0] hover:text-[#1B4332]"
+                href="/demonstrations"
+                onClick={(e) => handleNavClick(e, '/demonstrations', false)}
+                className="py-1.5 border-b border-[#E5E5E0] hover:text-[#1B4332]"
               >
-                About
+                Interactive Demonstration Lab
               </a>
               <a
                 href="#projects"
                 onClick={(e) => handleNavClick(e, 'projects', true)}
-                className="py-1 border-b border-[#E5E5E0] hover:text-[#1B4332]"
+                className="py-1.5 border-b border-[#E5E5E0] hover:text-[#1B4332]"
               >
-                Projects
+                Selected Projects
               </a>
               <a
-                href="#experience"
-                onClick={(e) => handleNavClick(e, 'experience', true)}
-                className="py-1 border-b border-[#E5E5E0] hover:text-[#1B4332]"
+                href="/hire-me"
+                onClick={(e) => handleNavClick(e, '/hire-me', false)}
+                className="py-1.5 border-b border-[#E5E5E0] hover:text-[#1B4332]"
               >
-                Experience & Journey
-              </a>
-              <a
-                href="#skills"
-                onClick={(e) => handleNavClick(e, 'skills', true)}
-                className="py-1 border-b border-[#E5E5E0] hover:text-[#1B4332]"
-              >
-                Technical Skills
+                Hire Me &amp; Resume
               </a>
               <a
                 href="/blog"
                 onClick={(e) => handleNavClick(e, '/blog', false)}
-                className="py-1 border-b border-[#E5E5E0] hover:text-[#1B4332]"
+                className="py-1.5 border-b border-[#E5E5E0] hover:text-[#1B4332]"
               >
-                Engineering Blog
+                Technical Writing
+              </a>
+              <a
+                href="#about"
+                onClick={(e) => handleNavClick(e, 'about', true)}
+                className="py-1.5 border-b border-[#E5E5E0] hover:text-[#1B4332]"
+              >
+                About &amp; Experience
               </a>
               <a
                 href="#contact"
                 onClick={(e) => handleNavClick(e, 'contact', true)}
-                className="py-1 border-b border-[#E5E5E0] hover:text-[#1B4332]"
+                className="py-1.5 border-b border-[#E5E5E0] hover:text-[#1B4332]"
               >
-                Contact
+                Direct Contact
               </a>
             </div>
 
             <div className="pt-2 flex flex-col gap-3">
+              {onOpenTerminal && (
+                <button
+                  onClick={() => {
+                    setMobileMenuOpen(false);
+                    onOpenTerminal();
+                  }}
+                  className="w-full py-2 px-4 text-xs font-mono font-medium text-[#171717] bg-white border border-[#DCDCDC] hover:border-[#171717] rounded-xs transition-colors flex items-center justify-center gap-2"
+                >
+                  <Terminal className="w-3.5 h-3.5 text-[#1B4332]" />
+                  <span>Open Terminal Mode</span>
+                </button>
+              )}
+
               <button
                 onClick={() => {
                   setMobileMenuOpen(false);
-                  if (path !== '/') {
-                    navigate('/#contact');
-                  } else {
-                    scrollToSection('contact');
-                  }
+                  navigate('/contact');
                 }}
-                className="w-full py-2.5 px-4 text-sm font-medium text-white bg-[#171717] hover:bg-[#1B4332] rounded transition-colors text-center"
+                className="w-full py-2.5 px-4 text-sm font-medium text-white bg-[#171717] hover:bg-[#1B4332] rounded-xs transition-colors text-center"
               >
-                Let&apos;s Connect
+                Start Conversation
               </button>
 
-              <div className="grid grid-cols-3 gap-2 pt-2 text-center text-xs text-[#666666]">
-                <a
-                  href={settings.resumeUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="p-2 border border-[#DCDCDC] bg-white rounded hover:text-[#171717]"
-                >
-                  Resume
-                </a>
+              <div className="grid grid-cols-2 gap-2 pt-1 text-center text-xs text-[#666666]">
                 <a
                   href={settings.githubUrl}
                   target="_blank"
                   rel="noreferrer"
-                  className="p-2 border border-[#DCDCDC] bg-white rounded hover:text-[#171717]"
+                  className="p-2.5 border border-[#DCDCDC] bg-white rounded-xs hover:text-[#171717] flex items-center justify-center gap-1.5"
                 >
-                  GitHub
+                  <Github className="w-3.5 h-3.5" />
+                  <span>GitHub</span>
                 </a>
                 <a
                   href={settings.linkedinUrl}
                   target="_blank"
                   rel="noreferrer"
-                  className="p-2 border border-[#DCDCDC] bg-white rounded hover:text-[#171717]"
+                  className="p-2.5 border border-[#DCDCDC] bg-white rounded-xs hover:text-[#171717] flex items-center justify-center gap-1.5"
                 >
-                  LinkedIn
+                  <Linkedin className="w-3.5 h-3.5" />
+                  <span>LinkedIn</span>
                 </a>
               </div>
 
-              <div className="pt-4 text-center">
+              <div className="pt-3 text-center">
                 <button
                   onClick={() => {
                     setMobileMenuOpen(false);
@@ -253,7 +233,7 @@ export const Navbar: React.FC<NavbarProps> = ({ settings }) => {
                   }}
                   className="text-xs text-[#888888] hover:text-[#171717] underline underline-offset-4"
                 >
-                  Admin Portal
+                  Admin Console
                 </button>
               </div>
             </div>

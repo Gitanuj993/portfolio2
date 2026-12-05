@@ -1,44 +1,71 @@
 import React, { useState, useEffect } from 'react';
-import { BlogPost } from '../types';
+import { BlogPost, ServiceOffering } from '../types';
 import { api } from '../services/api';
 import { useRouter } from '../hooks/useRouter';
 import { useToast } from '../hooks/useToast';
-import { 
-  ArrowLeft, ArrowRight, Clock, Calendar, Share2, Copy, Check, 
-  Bookmark, Hash, ListFilter, CornerDownRight 
+import {
+  ArrowLeft,
+  ArrowRight,
+  Share2,
+  Copy,
+  Check,
+  ListFilter,
+  Mail,
+  Play,
 } from 'lucide-react';
 
 interface BlogArticlePageProps {
   slug: string;
+  onLaunchDemo?: (demoSlug: string) => void;
+  onScopeService?: (service: ServiceOffering) => void;
 }
 
-export const BlogArticlePage: React.FC<BlogArticlePageProps> = ({ slug }) => {
+export const BlogArticlePage: React.FC<BlogArticlePageProps> = ({
+  slug,
+  onLaunchDemo,
+  onScopeService,
+}) => {
   const { navigate } = useRouter();
   const { toast } = useToast();
   const [post, setPost] = useState<BlogPost | null>(null);
   const [allPosts, setAllPosts] = useState<BlogPost[]>([]);
+  const [services, setServices] = useState<ServiceOffering[]>([]);
   const [loading, setLoading] = useState(true);
   const [readingProgress, setReadingProgress] = useState(0);
   const [copiedCodeIdx, setCopiedCodeIdx] = useState<number | null>(null);
+  const [newsletterEmail, setNewsletterEmail] = useState('');
+  const [subscribed, setSubscribed] = useState(false);
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'instant' });
     setLoading(true);
 
-    Promise.all([api.getPostBySlug(slug), api.getPosts()]).then(([foundPost, posts]) => {
-      setPost(foundPost);
-      setAllPosts(posts);
-      setLoading(false);
-      if (foundPost) {
-        api.incrementPostViews(slug);
-        document.title = `${foundPost.title} — Julian Thorne`;
+    Promise.all([api.getPostBySlug(slug), api.getPosts(), api.getServices()]).then(
+      ([foundPost, posts, srvList]) => {
+        setPost(foundPost);
+        setAllPosts(posts);
+        setServices(srvList);
+        setLoading(false);
+        if (foundPost) {
+          api.incrementPostViews(slug);
+          document.title = `${foundPost.title} — @Gitanuj993 | AT`;
+        }
       }
-    });
+    );
 
     return () => {
-      document.title = 'Julian Thorne — Software Engineer & Systems Builder';
+      document.title = '@Gitanuj993 | AT — CS Engineering & Software Development';
     };
   }, [slug]);
+
+  const handleSubscribe = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newsletterEmail.trim()) return;
+    await api.subscribeNewsletter(newsletterEmail.trim(), `article:${slug}`);
+    setSubscribed(true);
+    setNewsletterEmail('');
+    toast('Subscribed to Technical Engineering Dispatch.', 'success');
+  };
 
   // Track scroll position for reading progress bar
   useEffect(() => {
@@ -103,6 +130,11 @@ export const BlogArticlePage: React.FC<BlogArticlePageProps> = ({ slug }) => {
   const relatedPosts = published
     .filter((p) => p.slug !== post.slug && (p.category === post.category || p.tags.some((t) => post.tags.includes(t))))
     .slice(0, 2);
+
+  // Dynamically linked Commercial Service Offering
+  const matchedService = post.relatedServiceSlug
+    ? services.find((s) => s.slug === post.relatedServiceSlug) || null
+    : null;
 
   // Extract headings for Table of Contents
   const headings: { id: string; title: string; level: number }[] = [];
@@ -315,7 +347,7 @@ export const BlogArticlePage: React.FC<BlogArticlePageProps> = ({ slug }) => {
             <div className="flex items-center justify-between pt-4 border-t border-[#E5E5E0] text-xs">
               <div className="flex items-center gap-2">
                 <span className="w-7 h-7 rounded-full bg-[#1B4332] text-white flex items-center justify-center font-semibold text-[11px]">
-                  JT
+                  AT
                 </span>
                 <div>
                   <div className="font-semibold text-[#171717]">{post.author.name}</div>
@@ -355,6 +387,48 @@ export const BlogArticlePage: React.FC<BlogArticlePageProps> = ({ slug }) => {
                     #{tag}
                   </span>
                 ))}
+              </div>
+
+              {/* Engineering Callout */}
+              <div className="mt-10 p-6 bg-white border border-[#DCDCDC] border-l-2 border-l-[#1B4332] rounded-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div className="space-y-1.5">
+                  <span className="font-mono text-[10px] uppercase tracking-wider text-[#1B4332] font-semibold">
+                    Engineering &amp; Hiring
+                  </span>
+                  <h3 className="text-sm font-semibold text-[#171717]">
+                    Interested in backend engineering, full-stack systems, or applied AI/ML?
+                  </h3>
+                  <p className="text-xs text-[#555555] leading-relaxed">
+                    Explore the live browser sandboxes or view my candidate profile and printable resume.
+                  </p>
+                </div>
+                <div className="flex flex-wrap items-center gap-2 shrink-0">
+                  <button
+                    onClick={() => {
+                      if (matchedService?.featuredDemoSlug && onLaunchDemo) {
+                        onLaunchDemo(matchedService.featuredDemoSlug);
+                      } else {
+                        navigate('/demonstrations');
+                      }
+                    }}
+                    className="px-3.5 py-2 text-xs font-medium text-[#171717] bg-[#F4F4F2] border border-[#DCDCDC] hover:border-[#171717] rounded-xs transition-colors inline-flex items-center gap-1.5 whitespace-nowrap"
+                  >
+                    <Play className="w-3 h-3 text-[#1B4332]" />
+                    <span>Live Demos</span>
+                  </button>
+                  <button
+                    onClick={() => {
+                      if (matchedService && onScopeService) {
+                        onScopeService(matchedService);
+                      } else {
+                        navigate('/hire-me');
+                      }
+                    }}
+                    className="px-3.5 py-2 text-xs font-medium text-white bg-[#171717] hover:bg-[#1B4332] rounded-xs transition-colors whitespace-nowrap"
+                  >
+                    Hire Me
+                  </button>
+                </div>
               </div>
 
               {/* Previous / Next Article Navigation */}
@@ -444,6 +518,40 @@ export const BlogArticlePage: React.FC<BlogArticlePageProps> = ({ slug }) => {
                   </div>
                 </div>
               )}
+
+              {/* Technical Dispatch Subscription */}
+              <div className="bg-white border border-[#DCDCDC] p-5 rounded-sm shadow-2xs space-y-3">
+                <div className="flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-[#171717] font-semibold">
+                  <Mail className="w-3.5 h-3.5 text-[#1B4332]" />
+                  <span>Technical Dispatch</span>
+                </div>
+                <p className="text-xs text-[#555555] leading-relaxed">
+                  Get notified when new technical notes and project write-ups are published.
+                </p>
+                {subscribed ? (
+                  <div className="p-2.5 bg-[#F4F8F5] border border-[#1B4332]/30 text-[11px] font-mono text-[#1B4332] flex items-center gap-1.5">
+                    <Check className="w-3.5 h-3.5" />
+                    <span>Subscribed</span>
+                  </div>
+                ) : (
+                  <form onSubmit={handleSubscribe} className="space-y-2">
+                    <input
+                      type="email"
+                      required
+                      value={newsletterEmail}
+                      onChange={(e) => setNewsletterEmail(e.target.value)}
+                      placeholder="you@example.com"
+                      className="w-full px-3 py-2 text-xs bg-[#FDFDFD] border border-[#DCDCDC] rounded-xs focus:border-[#1B4332] focus:outline-none font-mono"
+                    />
+                    <button
+                      type="submit"
+                      className="w-full py-2 text-xs font-medium text-white bg-[#171717] hover:bg-[#1B4332] rounded-xs transition-colors"
+                    >
+                      Subscribe
+                    </button>
+                  </form>
+                )}
+              </div>
             </aside>
           </div>
         </div>

@@ -9,14 +9,16 @@ interface FeaturedBlogProps {
 }
 
 export const FeaturedBlog: React.FC<FeaturedBlogProps> = ({ initialPosts }) => {
-  const [posts, setPosts] = useState<BlogPost[]>(initialPosts || []);
-  const [loading, setLoading] = useState(!initialPosts);
+  const [posts, setPosts] = useState<BlogPost[]>(initialPosts ? initialPosts.slice(0, 3) : []);
+  const [loading, setLoading] = useState(!initialPosts || initialPosts.length === 0);
   const { navigate } = useRouter();
 
   useEffect(() => {
-    if (!initialPosts) {
+    if (initialPosts && initialPosts.length > 0) {
+      setPosts(initialPosts.slice(0, 3));
+      setLoading(false);
+    } else {
       api.getPosts().then((data) => {
-        // take top 3 published posts
         setPosts(data.slice(0, 3));
         setLoading(false);
       });
@@ -30,13 +32,13 @@ export const FeaturedBlog: React.FC<FeaturedBlogProps> = ({ initialPosts }) => {
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-6 mb-12">
           <div>
             <p className="text-xs uppercase tracking-widest text-[#666666] font-semibold mb-2">
-              05 &middot; Writing & Publications
+              03 &middot; Technical Writing
             </p>
             <h2 className="text-2xl sm:text-3xl font-semibold tracking-tight text-[#171717]">
-              Technical Notes & Essays
+              Technical Notes &amp; Write-Ups
             </h2>
             <p className="text-sm text-[#666666] mt-2 max-w-xl">
-              Deep dives into distributed consensus, backend latency anomalies, Linux systems programming, and performance engineering.
+              Engineering notes and project write-ups on backend APIs, full-stack development, system design, and applied AI/ML.
             </p>
           </div>
 
@@ -53,6 +55,13 @@ export const FeaturedBlog: React.FC<FeaturedBlogProps> = ({ initialPosts }) => {
         {loading ? (
           <div className="py-12 text-center text-xs font-mono text-[#666666]">
             Loading publications...
+          </div>
+        ) : posts.length === 0 ? (
+          <div className="bg-white border border-[#DCDCDC] rounded-sm p-8 sm:p-10 text-center space-y-2">
+            <p className="text-sm font-medium text-[#171717]">No published articles yet</p>
+            <p className="text-xs text-[#666666] max-w-md mx-auto leading-relaxed">
+              Technical notes and project write-ups will appear here once authored and published.
+            </p>
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
