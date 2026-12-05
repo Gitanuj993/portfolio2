@@ -58,13 +58,13 @@ export const Contact: React.FC<ContactProps> = ({ settings }) => {
         {/* Header */}
         <div className="mb-14">
           <p className="text-xs uppercase tracking-widest text-[#666666] font-semibold mb-2">
-            06 &middot; Get In Touch
+            08 &middot; Direct Contact
           </p>
           <h2 className="text-2xl sm:text-3xl font-semibold tracking-tight text-[#171717]">
             Let&apos;s build something meaningful.
           </h2>
           <p className="text-sm text-[#666666] mt-2 max-w-xl">
-            Whether discussing distributed systems, backend architectures, potential engineering roles, or research collaborations, my inbox is always open.
+            I&apos;m open to Software Engineering internships, SDE and backend development roles, and collaborations on meaningful software and AI/ML projects.
           </p>
         </div>
 
@@ -210,7 +210,7 @@ export const Contact: React.FC<ContactProps> = ({ settings }) => {
                     type="text"
                     value={form.subject}
                     onChange={(e) => setForm({ ...form, subject: e.target.value })}
-                    placeholder="Distributed systems architecture / Role inquiry"
+                    placeholder="SWE internship / Backend role / Collaboration"
                     className="w-full px-3.5 py-2 text-xs text-[#171717] bg-[#FDFDFD] border border-[#DCDCDC] rounded focus:border-[#1B4332] focus:outline-none transition-colors"
                   />
                 </div>

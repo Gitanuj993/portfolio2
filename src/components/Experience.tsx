@@ -9,10 +9,13 @@ interface ExperienceProps {
 
 export const Experience: React.FC<ExperienceProps> = ({ initialExperiences }) => {
   const [experiences, setExperiences] = useState<ExperienceType[]>(initialExperiences || []);
-  const [loading, setLoading] = useState(!initialExperiences);
+  const [loading, setLoading] = useState(!initialExperiences || initialExperiences.length === 0);
 
   useEffect(() => {
-    if (!initialExperiences) {
+    if (initialExperiences && initialExperiences.length > 0) {
+      setExperiences(initialExperiences);
+      setLoading(false);
+    } else {
       api.getExperiences().then((data) => {
         setExperiences(data);
         setLoading(false);
@@ -26,13 +29,13 @@ export const Experience: React.FC<ExperienceProps> = ({ initialExperiences }) =>
         {/* Header */}
         <div className="mb-14">
           <p className="text-xs uppercase tracking-widest text-[#666666] font-semibold mb-2">
-            04 &middot; Career & Research Journey
+            06 &middot; Engineering Foundations &amp; Applied Work
           </p>
           <h2 className="text-2xl sm:text-3xl font-semibold tracking-tight text-[#171717]">
-            Work Experience & Research
+            Engineering Focus &amp; Experience
           </h2>
           <p className="text-sm text-[#666666] mt-2 max-w-xl">
-            A chronological timeline of production engineering roles, distributed systems research, and open-source contributions.
+            Applied backend APIs, full-stack product builds, and AI/ML engineering paired with Computer Science &amp; Engineering fundamentals.
           </p>
         </div>
 

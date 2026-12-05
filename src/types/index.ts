@@ -1,5 +1,7 @@
 export type ProjectStatus = 'Featured' | 'Open Source' | 'In Progress' | 'Archived';
 
+export type EngagementType = 'freelance' | 'consulting' | 'fulltime' | 'advisory' | 'speaking';
+
 export interface Project {
   id: string;
   name: string;
@@ -15,6 +17,104 @@ export interface Project {
   year: string;
   category: 'Backend & Systems' | 'Machine Learning' | 'Developer Tools' | 'Web & Frontend';
   order: number;
+  demoSlug?: string;
+}
+
+export interface ServiceOffering {
+  id: string;
+  slug: string;
+  title: string;
+  shortDescription: string;
+  detailedScope: string[];
+  deliverables: string[];
+  technologies: string[];
+  idealFor: string;
+  typicalTimeline: string;
+  startingPriceIndicator?: string;
+  featuredDemoSlug?: string;
+  order: number;
+}
+
+export interface InteractiveDemoConfig {
+  id: string;
+  title: string;
+  slug: string;
+  subtitle: string;
+  serviceId?: string;
+  demoType: 'ecommerce-catalog' | 'latency-monitor' | 'consensus-visualizer' | 'custom-sandbox';
+  enabled: boolean;
+  telemetryPoints: {
+    label: string;
+    value: string;
+    unit?: string;
+  }[];
+  githubRepoUrl?: string;
+  liveUrl?: string;
+}
+
+export interface CaseStudy {
+  id: string;
+  projectId: string;
+  clientOrContext: string;
+  executiveSummary: string;
+  problemStatement: string;
+  architectureFlow: {
+    stage: string;
+    component: string;
+    detail: string;
+    protocolTag?: string;
+  }[];
+  architecturalDecisions: {
+    decision: string;
+    rationale: string;
+    alternativeConsidered: string;
+  }[];
+  metricsAchieved: {
+    metric: string;
+    before: string;
+    after: string;
+    percentageImprovement?: string;
+  }[];
+  testimonial?: {
+    quote: string;
+    author: string;
+    title: string;
+    company: string;
+  };
+}
+
+export interface OpportunityLead {
+  id: string;
+  createdAt: string;
+  engagementType: EngagementType;
+  clientName: string;
+  clientEmail: string;
+  companyOrProjectName?: string;
+  serviceInterest?: string;
+  estimatedBudgetRange?: string;
+  desiredTimeline?: string;
+  scheduledSlot?: string;
+  projectDescription: string;
+  status: 'new' | 'contacted' | 'scoping' | 'won' | 'closed';
+  notes?: string;
+}
+
+export interface NewsletterSubscriber {
+  id: string;
+  email: string;
+  source: string;
+  createdAt: string;
+}
+
+export interface EmploymentProfile {
+  targetRoles: string[];
+  workAuthorization: string;
+  availability: string;
+  locationPreference: string;
+  preferredStack: string[];
+  valuesAndStyle: string[];
+  resumePdfUrl: string;
+  atsResumePdfUrl: string;
 }
 
 export type PostStatus = 'published' | 'draft';
@@ -38,6 +138,7 @@ export interface BlogPost {
   seoTitle?: string;
   seoDescription?: string;
   views?: number;
+  relatedServiceSlug?: string;
 }
 
 export interface Experience {

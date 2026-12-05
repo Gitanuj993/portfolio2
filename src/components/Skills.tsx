@@ -1,13 +1,27 @@
 import React from 'react';
 import { INITIAL_SKILLS } from '../data/seedData';
-import { Code2, Server, Layout, Database, Wrench } from 'lucide-react';
+import {
+  Code2,
+  Cpu,
+  Layout,
+  Server,
+  Database,
+  BarChart3,
+  BrainCircuit,
+  Wrench,
+  Cloud,
+} from 'lucide-react';
 
 const categoryIcons: Record<string, React.ReactNode> = {
-  Languages: <Code2 className="w-4 h-4 text-[#1B4332]" />,
-  'Backend & Systems': <Server className="w-4 h-4 text-[#1B4332]" />,
-  'Frontend & UI': <Layout className="w-4 h-4 text-[#1B4332]" />,
-  'Data & Machine Learning': <Database className="w-4 h-4 text-[#1B4332]" />,
-  'DevOps & Tooling': <Wrench className="w-4 h-4 text-[#1B4332]" />
+  'Core Programming': <Code2 className="w-4 h-4 text-[#1B4332]" />,
+  'CS Fundamentals': <Cpu className="w-4 h-4 text-[#1B4332]" />,
+  Frontend: <Layout className="w-4 h-4 text-[#1B4332]" />,
+  Backend: <Server className="w-4 h-4 text-[#1B4332]" />,
+  Databases: <Database className="w-4 h-4 text-[#1B4332]" />,
+  'Data Science': <BarChart3 className="w-4 h-4 text-[#1B4332]" />,
+  'AI / ML': <BrainCircuit className="w-4 h-4 text-[#1B4332]" />,
+  Tools: <Wrench className="w-4 h-4 text-[#1B4332]" />,
+  Deployment: <Cloud className="w-4 h-4 text-[#1B4332]" />,
 };
 
 export const Skills: React.FC = () => {
@@ -17,13 +31,13 @@ export const Skills: React.FC = () => {
         {/* Header */}
         <div className="mb-14">
           <p className="text-xs uppercase tracking-widest text-[#666666] font-semibold mb-2">
-            02 &middot; Technical Competencies
+            07 &middot; Technical Competencies
           </p>
           <h2 className="text-2xl sm:text-3xl font-semibold tracking-tight text-[#171717]">
-            Core Skills & Tooling
+            Technical Skills &amp; Stack
           </h2>
           <p className="text-sm text-[#666666] mt-2 max-w-xl">
-            A breakdown of technologies and frameworks used for production systems, data pipelines, and research implementations.
+            Core languages, CS fundamentals, backend frameworks, relational databases, applied ML libraries, and deployment platforms.
           </p>
         </div>
 

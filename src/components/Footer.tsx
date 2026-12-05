@@ -36,7 +36,7 @@ export const Footer: React.FC<FooterProps> = ({ settings, posts, projects }) => 
                 {settings.name}
               </a>
               <p className="text-xs text-[#555555] max-w-sm leading-relaxed">
-                Building reliable distributed software, exploring low-level systems, and documenting the journey.
+                Computer Science Engineering student building reliable backend APIs, full-stack products, and applied AI/ML systems.
               </p>
               <div className="flex items-center gap-4 pt-2 text-[#666666]">
                 <a
@@ -67,10 +67,10 @@ export const Footer: React.FC<FooterProps> = ({ settings, posts, projects }) => 
               </div>
             </div>
 
-            {/* Navigation links */}
+            {/* Channel Navigation */}
             <div className="md:col-span-3 space-y-3">
               <h4 className="text-xs font-mono uppercase tracking-wider text-[#666666]">
-                Navigation
+                Demonstration Channel
               </h4>
               <ul className="space-y-2 text-xs text-[#444444]">
                 <li>
@@ -78,15 +78,15 @@ export const Footer: React.FC<FooterProps> = ({ settings, posts, projects }) => 
                     onClick={() => navigate('/')}
                     className="hover:text-[#171717] transition-colors"
                   >
-                    Home
+                    Overview
                   </button>
                 </li>
                 <li>
                   <button
-                    onClick={() => scrollToSection('about')}
+                    onClick={() => navigate('/demonstrations')}
                     className="hover:text-[#171717] transition-colors"
                   >
-                    About
+                    Live Demonstration Lab
                   </button>
                 </li>
                 <li>
@@ -94,15 +94,7 @@ export const Footer: React.FC<FooterProps> = ({ settings, posts, projects }) => 
                     onClick={() => scrollToSection('projects')}
                     className="hover:text-[#171717] transition-colors"
                   >
-                    Projects & Systems
-                  </button>
-                </li>
-                <li>
-                  <button
-                    onClick={() => scrollToSection('experience')}
-                    className="hover:text-[#171717] transition-colors"
-                  >
-                    Experience
+                    Projects
                   </button>
                 </li>
                 <li>
@@ -110,15 +102,15 @@ export const Footer: React.FC<FooterProps> = ({ settings, posts, projects }) => 
                     onClick={() => navigate('/blog')}
                     className="hover:text-[#171717] transition-colors"
                   >
-                    Technical Blog
+                    Technical Writing
                   </button>
                 </li>
                 <li>
                   <button
-                    onClick={() => scrollToSection('contact')}
+                    onClick={() => navigate('/hire-me')}
                     className="hover:text-[#171717] transition-colors"
                   >
-                    Contact
+                    Hire Me
                   </button>
                 </li>
               </ul>
@@ -127,18 +119,16 @@ export const Footer: React.FC<FooterProps> = ({ settings, posts, projects }) => 
             {/* Resources, Meta & Admin */}
             <div className="md:col-span-4 space-y-3">
               <h4 className="text-xs font-mono uppercase tracking-wider text-[#666666]">
-                Site & Engineering
+                Engineering &amp; Operations
               </h4>
               <ul className="space-y-2 text-xs text-[#444444]">
                 <li>
-                  <a
-                    href={settings.resumeUrl}
-                    target="_blank"
-                    rel="noreferrer"
+                  <button
+                    onClick={() => navigate('/hire-me')}
                     className="hover:text-[#171717] transition-colors"
                   >
-                    Curriculum Vitae / Resume
-                  </a>
+                    ATS Resume &amp; Candidate Profile
+                  </button>
                 </li>
                 <li>
                   <button
@@ -146,7 +136,7 @@ export const Footer: React.FC<FooterProps> = ({ settings, posts, projects }) => 
                     className="hover:text-[#171717] transition-colors inline-flex items-center gap-1.5"
                   >
                     <FileCode className="w-3 h-3 text-[#666666]" />
-                    <span>View sitemap.xml & robots.txt</span>
+                    <span>View sitemap.xml &amp; robots.txt</span>
                   </button>
                 </li>
                 <li>
@@ -155,14 +145,13 @@ export const Footer: React.FC<FooterProps> = ({ settings, posts, projects }) => 
                     className="hover:text-[#171717] transition-colors inline-flex items-center gap-1.5 font-mono text-[11px] text-[#666666]"
                   >
                     <ShieldAlert className="w-3 h-3 text-[#1B4332]" />
-                    <span>Admin Management Portal</span>
+                    <span>Admin CRM &amp; Showcase Console</span>
                   </button>
                 </li>
               </ul>
             </div>
           </div>
 
-          {/* Bottom Row */}
           <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#666666]">
             <p className="font-mono text-[11px]">
               &copy; {new Date().getFullYear()} {settings.name}. Built with curiosity, rigor, and mechanical sympathy.

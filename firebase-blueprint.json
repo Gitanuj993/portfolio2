@@ -1,0 +1,287 @@
+{
+  "entities": {
+    "SiteSettings": {
+      "title": "SiteSettings",
+      "description": "Global portfolio profile, availability ticker, bio, and SEO metadata.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "maxLength": 120 },
+        "headline": { "type": "string", "maxLength": 300 },
+        "role": { "type": "string", "maxLength": 120 },
+        "subheadline": { "type": "string", "maxLength": 600 },
+        "bioShort": { "type": "string", "maxLength": 600 },
+        "bioFull": { "type": "array", "description": "Biography paragraphs (max 10)." },
+        "currentlyBuilding": { "type": "string", "maxLength": 300 },
+        "currentlyLearning": { "type": "string", "maxLength": 300 },
+        "currentlyExploring": { "type": "string", "maxLength": 300 },
+        "email": { "type": "string", "maxLength": 160 },
+        "githubUrl": { "type": "string", "maxLength": 300 },
+        "linkedinUrl": { "type": "string", "maxLength": 300 },
+        "xUrl": { "type": "string", "maxLength": 300 },
+        "resumeUrl": { "type": "string", "maxLength": 300 },
+        "location": { "type": "string", "maxLength": 120 },
+        "seoTitle": { "type": "string", "maxLength": 160 },
+        "seoDescription": { "type": "string", "maxLength": 320 },
+        "statusTicker": { "type": "string", "maxLength": 200 }
+      },
+      "required": ["name", "headline", "role", "email"]
+    },
+    "EmploymentProfile": {
+      "title": "EmploymentProfile",
+      "description": "Transparent hiring profile, target roles, and engineering values.",
+      "type": "object",
+      "properties": {
+        "targetRoles": { "type": "array" },
+        "workAuthorization": { "type": "string", "maxLength": 200 },
+        "availability": { "type": "string", "maxLength": 200 },
+        "locationPreference": { "type": "string", "maxLength": 200 },
+        "preferredStack": { "type": "array" },
+        "valuesAndStyle": { "type": "array" },
+        "resumePdfUrl": { "type": "string", "maxLength": 300 },
+        "atsResumePdfUrl": { "type": "string", "maxLength": 300 }
+      },
+      "required": ["targetRoles", "availability", "locationPreference"]
+    },
+    "ServiceOffering": {
+      "title": "ServiceOffering",
+      "description": "Commercial engineering service package with scope, timeline, and pricing band.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "slug": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "maxLength": 160 },
+        "shortDescription": { "type": "string", "maxLength": 600 },
+        "detailedScope": { "type": "array" },
+        "deliverables": { "type": "array" },
+        "technologies": { "type": "array" },
+        "idealFor": { "type": "string", "maxLength": 300 },
+        "typicalTimeline": { "type": "string", "maxLength": 120 },
+        "startingPriceIndicator": { "type": "string", "maxLength": 120 },
+        "featuredDemoSlug": { "type": "string", "maxLength": 128 },
+        "order": { "type": "number" }
+      },
+      "required": ["id", "slug", "title", "shortDescription", "order"]
+    },
+    "InteractiveDemoConfig": {
+      "title": "InteractiveDemoConfig",
+      "description": "Configuration and telemetry benchmarks for live browser sandboxes.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "maxLength": 160 },
+        "slug": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "subtitle": { "type": "string", "maxLength": 500 },
+        "serviceId": { "type": "string", "maxLength": 128 },
+        "demoType": {
+          "type": "string",
+          "enum": ["ecommerce-catalog", "latency-monitor", "consensus-visualizer", "custom-sandbox"]
+        },
+        "enabled": { "type": "boolean" },
+        "telemetryPoints": { "type": "array" },
+        "githubRepoUrl": { "type": "string", "maxLength": 300 },
+        "liveUrl": { "type": "string", "maxLength": 300 }
+      },
+      "required": ["id", "title", "slug", "subtitle", "demoType", "enabled"]
+    },
+    "Project": {
+      "title": "Project",
+      "description": "Engineering case study and portfolio project record.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "maxLength": 160 },
+        "slug": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "description": { "type": "string", "maxLength": 1000 },
+        "problemSolved": { "type": "string", "maxLength": 1500 },
+        "architectureHighlights": { "type": "array" },
+        "technologies": { "type": "array" },
+        "githubUrl": { "type": "string", "maxLength": 300 },
+        "liveUrl": { "type": "string", "maxLength": 300 },
+        "featured": { "type": "boolean" },
+        "status": {
+          "type": "string",
+          "enum": ["Featured", "Open Source", "In Progress", "Archived"]
+        },
+        "year": { "type": "string", "maxLength": 16 },
+        "category": {
+          "type": "string",
+          "enum": ["Backend & Systems", "Machine Learning", "Developer Tools", "Web & Frontend"]
+        },
+        "order": { "type": "number" },
+        "demoSlug": { "type": "string", "maxLength": 128 }
+      },
+      "required": ["id", "name", "slug", "description", "status", "year", "category", "order"]
+    },
+    "CaseStudy": {
+      "title": "CaseStudy",
+      "description": "Deep-dive architectural blueprint, before/after telemetry, and testimonial.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "projectId": { "type": "string", "maxLength": 128 },
+        "clientOrContext": { "type": "string", "maxLength": 300 },
+        "executiveSummary": { "type": "string", "maxLength": 1500 },
+        "problemStatement": { "type": "string", "maxLength": 2000 },
+        "architectureFlow": { "type": "array" },
+        "architecturalDecisions": { "type": "array" },
+        "metricsAchieved": { "type": "array" },
+        "testimonial": { "type": "object" }
+      },
+      "required": ["id", "projectId", "clientOrContext", "executiveSummary", "problemStatement"]
+    },
+    "Experience": {
+      "title": "Experience",
+      "description": "Professional work history and research milestone.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "organization": { "type": "string", "maxLength": 160 },
+        "role": { "type": "string", "maxLength": 160 },
+        "location": { "type": "string", "maxLength": 120 },
+        "duration": { "type": "string", "maxLength": 120 },
+        "startDate": { "type": "string", "maxLength": 32 },
+        "endDate": { "type": "string", "maxLength": 32 },
+        "description": { "type": "string", "maxLength": 1500 },
+        "responsibilities": { "type": "array" },
+        "technologies": { "type": "array" },
+        "achievements": { "type": "array" },
+        "order": { "type": "number" }
+      },
+      "required": ["id", "organization", "role", "duration", "order"]
+    },
+    "BlogPost": {
+      "title": "BlogPost",
+      "description": "Long-form technical publication article with markdown content.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "maxLength": 240 },
+        "slug": { "type": "string", "maxLength": 160, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "excerpt": { "type": "string", "maxLength": 600 },
+        "content": { "type": "string", "maxLength": 60000 },
+        "coverImage": { "type": "string", "maxLength": 500 },
+        "category": {
+          "type": "string",
+          "enum": ["Engineering", "Backend", "AI / ML", "Computer Science", "Architecture", "Career"]
+        },
+        "tags": { "type": "array" },
+        "status": { "type": "string", "enum": ["published", "draft"] },
+        "publishedAt": { "type": "string", "maxLength": 40 },
+        "readingTime": { "type": "string", "maxLength": 40 },
+        "author": { "type": "object" },
+        "seoTitle": { "type": "string", "maxLength": 160 },
+        "seoDescription": { "type": "string", "maxLength": 320 },
+        "views": { "type": "number" },
+        "relatedServiceSlug": { "type": "string", "maxLength": 128 }
+      },
+      "required": ["id", "title", "slug", "excerpt", "content", "category", "status", "publishedAt"]
+    },
+    "OpportunityLead": {
+      "title": "OpportunityLead",
+      "description": "Private inbound commercial, consulting, hiring, or speaking inquiry.",
+      "type": "object",
+      "properties": {
+        "createdAt": { "type": "string", "format": "date-time" },
+        "engagementType": {
+          "type": "string",
+          "enum": ["freelance", "consulting", "fulltime", "advisory", "speaking"]
+        },
+        "clientName": { "type": "string", "maxLength": 120 },
+        "clientEmail": { "type": "string", "maxLength": 160 },
+        "companyOrProjectName": { "type": "string", "maxLength": 160 },
+        "serviceInterest": { "type": "string", "maxLength": 240 },
+        "estimatedBudgetRange": { "type": "string", "maxLength": 120 },
+        "desiredTimeline": { "type": "string", "maxLength": 120 },
+        "scheduledSlot": { "type": "string", "maxLength": 120 },
+        "projectDescription": { "type": "string", "maxLength": 4000 },
+        "status": { "type": "string", "enum": ["new", "contacted", "scoping", "won", "closed"] },
+        "notes": { "type": "string", "maxLength": 4000 }
+      },
+      "required": ["createdAt", "engagementType", "clientName", "clientEmail", "projectDescription", "status"]
+    },
+    "NewsletterSubscriber": {
+      "title": "NewsletterSubscriber",
+      "description": "Private email subscription record for Technical Dispatch.",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string", "maxLength": 160 },
+        "source": { "type": "string", "maxLength": 160 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["email", "source", "createdAt"]
+    },
+    "ContactMessage": {
+      "title": "ContactMessage",
+      "description": "Private direct message submitted through the portfolio contact form.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "maxLength": 120 },
+        "email": { "type": "string", "maxLength": 160 },
+        "subject": { "type": "string", "maxLength": 240 },
+        "message": { "type": "string", "maxLength": 4000 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "email", "subject", "message", "createdAt"]
+    },
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Authorized administrator directory entry keyed by Firebase Auth UID.",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string", "maxLength": 160 },
+        "role": { "type": "string", "enum": ["admin"] }
+      },
+      "required": ["email", "role"]
+    }
+  },
+  "firestore": {
+    "/settings/{settingId}": {
+      "schema": { "$ref": "#/entities/SiteSettings" },
+      "description": "Global site settings document (site)."
+    },
+    "/employment/{profileId}": {
+      "schema": { "$ref": "#/entities/EmploymentProfile" },
+      "description": "Candidate employment profile document (profile)."
+    },
+    "/services/{serviceId}": {
+      "schema": { "$ref": "#/entities/ServiceOffering" },
+      "description": "Commercial service offerings catalog."
+    },
+    "/demos/{demoId}": {
+      "schema": { "$ref": "#/entities/InteractiveDemoConfig" },
+      "description": "Interactive sandbox configurations and telemetry metrics."
+    },
+    "/projects/{projectId}": {
+      "schema": { "$ref": "#/entities/Project" },
+      "description": "Public portfolio project showcases."
+    },
+    "/caseStudies/{caseStudyId}": {
+      "schema": { "$ref": "#/entities/CaseStudy" },
+      "description": "Architectural deep-dives linked to projects."
+    },
+    "/experiences/{experienceId}": {
+      "schema": { "$ref": "#/entities/Experience" },
+      "description": "Career engineering timeline entries."
+    },
+    "/posts/{postId}": {
+      "schema": { "$ref": "#/entities/BlogPost" },
+      "description": "Published technical articles (public) and drafts (admin-only)."
+    },
+    "/leads/{leadId}": {
+      "schema": { "$ref": "#/entities/OpportunityLead" },
+      "description": "Inbound opportunity briefs and CRM records (admin read/update/delete, public create)."
+    },
+    "/subscribers/{subscriberId}": {
+      "schema": { "$ref": "#/entities/NewsletterSubscriber" },
+      "description": "Technical dispatch email subscribers (admin read/delete, public create)."
+    },
+    "/contactMessages/{messageId}": {
+      "schema": { "$ref": "#/entities/ContactMessage" },
+      "description": "Direct contact form submissions (admin read/delete, public create)."
+    },
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/AdminRecord" },
+      "description": "Authorized administrator allowlist keyed by UID."
+    }
+  }
+}

@@ -2,15 +2,28 @@ import React, { useState, useEffect } from 'react';
 import { BlogPost } from '../types';
 import { api } from '../services/api';
 import { useRouter } from '../hooks/useRouter';
-import { Search, ArrowLeft, ArrowRight, Tag, BookOpen, Filter } from 'lucide-react';
+import { useToast } from '../hooks/useToast';
+import { Search, ArrowLeft, ArrowRight, Mail, Check } from 'lucide-react';
 
 export const BlogPage: React.FC = () => {
   const { navigate } = useRouter();
+  const { toast } = useToast();
   const [posts, setPosts] = useState<BlogPost[]>([]);
   const [loading, setLoading] = useState(true);
   const [selectedCategory, setSelectedCategory] = useState<string>('All');
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [selectedTag, setSelectedTag] = useState<string | null>(null);
+  const [newsletterEmail, setNewsletterEmail] = useState('');
+  const [subscribed, setSubscribed] = useState(false);
+
+  const handleSubscribe = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newsletterEmail.trim()) return;
+    await api.subscribeNewsletter(newsletterEmail.trim(), 'blog-archive');
+    setSubscribed(true);
+    setNewsletterEmail('');
+    toast('Subscribed to Technical Engineering Dispatch.', 'success');
+  };
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'instant' });
@@ -55,13 +68,13 @@ export const BlogPage: React.FC = () => {
         {/* Header */}
         <div className="mb-10 pb-8 border-b border-[#DCDCDC]">
           <p className="text-xs uppercase tracking-widest text-[#666666] font-semibold mb-2">
-            Technical Publication
+            Technical Writing
           </p>
           <h1 className="text-3xl sm:text-4xl font-semibold tracking-tight text-[#171717] mb-3">
-            Engineering Notes & Systems Writing
+            Engineering Notes &amp; Write-Ups
           </h1>
           <p className="text-sm text-[#555555] leading-relaxed max-w-2xl">
-            Essays, benchmarking studies, and retrospective explorations into distributed architectures, concurrency models, and low-level software engineering.
+            Technical write-ups and engineering notes on backend development, full-stack architecture, and applied AI/ML.
           </p>
         </div>
 
@@ -102,39 +115,48 @@ export const BlogPage: React.FC = () => {
           </div>
 
           {/* Tag Quick Filters */}
-          <div className="flex flex-wrap items-center gap-1.5 text-xs">
-            <span className="font-mono text-[11px] text-[#888888] mr-1">Topics:</span>
-            {allTags.map((tag) => {
-              const isSelected = selectedTag === tag;
-              return (
+          {allTags.length > 0 && (
+            <div className="flex flex-wrap items-center gap-1.5 text-xs">
+              <span className="font-mono text-[11px] text-[#888888] mr-1">Topics:</span>
+              {allTags.map((tag) => {
+                const isSelected = selectedTag === tag;
+                return (
+                  <button
+                    key={tag}
+                    onClick={() => setSelectedTag(isSelected ? null : tag)}
+                    className={`px-2 py-0.5 font-mono text-[11px] rounded-xs border transition-colors ${
+                      isSelected
+                        ? 'bg-[#1B4332] text-white border-[#1B4332]'
+                        : 'bg-white border-[#E0E0DC] text-[#666666] hover:border-[#999999]'
+                    }`}
+                  >
+                    #{tag}
+                  </button>
+                );
+              })}
+              {selectedTag && (
                 <button
-                  key={tag}
-                  onClick={() => setSelectedTag(isSelected ? null : tag)}
-                  className={`px-2 py-0.5 font-mono text-[11px] rounded-xs border transition-colors ${
-                    isSelected
-                      ? 'bg-[#1B4332] text-white border-[#1B4332]'
-                      : 'bg-white border-[#E0E0DC] text-[#666666] hover:border-[#999999]'
-                  }`}
+                  onClick={() => setSelectedTag(null)}
+                  className="text-[11px] font-mono text-red-700 underline ml-2"
                 >
-                  #{tag}
+                  Clear filter
                 </button>
-              );
-            })}
-            {selectedTag && (
-              <button
-                onClick={() => setSelectedTag(null)}
-                className="text-[11px] font-mono text-red-700 underline ml-2"
-              >
-                Clear filter
-              </button>
-            )}
-          </div>
+              )}
+            </div>
+          )}
         </div>
 
         {/* Articles List */}
         {loading ? (
           <div className="py-20 text-center font-mono text-xs text-[#666666]">
             Loading articles archive...
+          </div>
+        ) : posts.length === 0 ? (
+          <div className="py-16 text-center bg-white border border-[#DCDCDC] p-8 space-y-2">
+            <p className="text-sm font-medium text-[#171717]">No published articles yet</p>
+            <p className="text-xs text-[#666666] max-w-md mx-auto leading-relaxed">
+              Technical notes and engineering write-ups will appear here once authored and published.
+            </p>
           </div>
         ) : filteredPosts.length === 0 ? (
           <div className="py-16 text-center bg-white border border-[#DCDCDC] p-8 text-xs text-[#666666]">
@@ -189,6 +211,50 @@ export const BlogPage: React.FC = () => {
             ))}
           </div>
         )}
+
+        {/* Technical Dispatch Newsletter Subscription */}
+        <section className="mt-14 bg-white border border-[#DCDCDC] border-l-2 border-l-[#1B4332] rounded-sm p-6 sm:p-8">
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
+            <div className="space-y-1.5 max-w-lg">
+              <span className="font-mono text-[10px] uppercase tracking-wider text-[#1B4332] font-semibold block">
+                Technical Dispatch
+              </span>
+              <h2 className="text-base sm:text-lg font-semibold text-[#171717]">
+                Engineering Notes &amp; New Write-Ups
+              </h2>
+              <p className="text-xs text-[#555555] leading-relaxed">
+                Get notified when new technical notes and project write-ups are published.
+              </p>
+            </div>
+
+            {subscribed ? (
+              <div className="inline-flex items-center gap-2 px-4 py-2.5 bg-[#F4F8F5] border border-[#1B4332]/30 text-xs font-mono text-[#1B4332] rounded-xs shrink-0">
+                <Check className="w-4 h-4" />
+                <span>Subscription confirmed</span>
+              </div>
+            ) : (
+              <form onSubmit={handleSubscribe} className="flex flex-col sm:flex-row gap-2 w-full md:w-auto shrink-0">
+                <div className="relative">
+                  <Mail className="w-3.5 h-3.5 text-[#888888] absolute left-3 top-1/2 -translate-y-1/2" />
+                  <input
+                    type="email"
+                    required
+                    value={newsletterEmail}
+                    onChange={(e) => setNewsletterEmail(e.target.value)}
+                    placeholder="you@example.com"
+                    className="w-full sm:w-64 pl-9 pr-3 py-2 text-xs bg-[#FDFDFD] border border-[#DCDCDC] rounded-xs focus:border-[#1B4332] focus:outline-none font-mono"
+                  />
+                </div>
+                <button
+                  type="submit"
+                  className="px-4 py-2 text-xs font-medium text-white bg-[#171717] hover:bg-[#1B4332] rounded-xs transition-colors whitespace-nowrap"
+                >
+                  Subscribe
+                </button>
+              </form>
+            )}
+          </div>
+        </section>
       </div>
     </div>
   );

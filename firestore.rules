@@ -1,0 +1,377 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global Default-Deny Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Global Primitives ---
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isVerifiedUser() && (
+        request.auth.token.email == 'gleuser83@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidEmail(val) {
+      return val is string && val.size() >= 3 && val.size() <= 160 && val.matches('^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$');
+    }
+
+    function isBoundedString(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    function isOptionalString(data, key, maxLen) {
+      return !(key in data) || (data[key] is string && data[key].size() <= maxLen);
+    }
+
+    function isBoundedStringList(val, maxItems) {
+      return val is list && val.size() <= maxItems && (val.size() == 0 || val[0] is string);
+    }
+
+    // --- Entity Validation Blueprints ---
+    function isValidSiteSettings(data) {
+      return data.keys().hasAll(['name', 'headline', 'role', 'email'])
+        && data.keys().hasOnly([
+          'name', 'headline', 'role', 'subheadline', 'bioShort', 'bioFull',
+          'currentlyBuilding', 'currentlyLearning', 'currentlyExploring',
+          'email', 'githubUrl', 'linkedinUrl', 'xUrl', 'resumeUrl',
+          'location', 'seoTitle', 'seoDescription', 'statusTicker'
+        ])
+        && isBoundedString(data.name, 1, 120)
+        && isBoundedString(data.headline, 1, 300)
+        && isBoundedString(data.role, 1, 120)
+        && isValidEmail(data.email)
+        && isOptionalString(data, 'subheadline', 600)
+        && isOptionalString(data, 'bioShort', 600)
+        && (!('bioFull' in data) || isBoundedStringList(data.bioFull, 12))
+        && isOptionalString(data, 'currentlyBuilding', 300)
+        && isOptionalString(data, 'currentlyLearning', 300)
+        && isOptionalString(data, 'currentlyExploring', 300)
+        && isOptionalString(data, 'githubUrl', 300)
+        && isOptionalString(data, 'linkedinUrl', 300)
+        && isOptionalString(data, 'xUrl', 300)
+        && isOptionalString(data, 'resumeUrl', 300)
+        && isOptionalString(data, 'location', 120)
+        && isOptionalString(data, 'seoTitle', 160)
+        && isOptionalString(data, 'seoDescription', 320)
+        && isOptionalString(data, 'statusTicker', 200);
+    }
+
+    function isValidEmploymentProfile(data) {
+      return data.keys().hasAll(['targetRoles', 'availability', 'locationPreference'])
+        && data.keys().hasOnly([
+          'targetRoles', 'workAuthorization', 'availability', 'locationPreference',
+          'preferredStack', 'valuesAndStyle', 'resumePdfUrl', 'atsResumePdfUrl'
+        ])
+        && isBoundedStringList(data.targetRoles, 20)
+        && isBoundedString(data.availability, 1, 200)
+        && isBoundedString(data.locationPreference, 1, 200)
+        && isOptionalString(data, 'workAuthorization', 200)
+        && (!('preferredStack' in data) || isBoundedStringList(data.preferredStack, 30))
+        && (!('valuesAndStyle' in data) || isBoundedStringList(data.valuesAndStyle, 20))
+        && isOptionalString(data, 'resumePdfUrl', 300)
+        && isOptionalString(data, 'atsResumePdfUrl', 300);
+    }
+
+    function isValidServiceOffering(data) {
+      return data.keys().hasAll(['id', 'slug', 'title', 'shortDescription', 'order'])
+        && data.keys().hasOnly([
+          'id', 'slug', 'title', 'shortDescription', 'detailedScope',
+          'deliverables', 'technologies', 'idealFor', 'typicalTimeline',
+          'startingPriceIndicator', 'featuredDemoSlug', 'order'
+        ])
+        && isValidId(data.id)
+        && isValidId(data.slug)
+        && isBoundedString(data.title, 1, 160)
+        && isBoundedString(data.shortDescription, 1, 600)
+        && data.order is number
+        && (!('detailedScope' in data) || isBoundedStringList(data.detailedScope, 20))
+        && (!('deliverables' in data) || isBoundedStringList(data.deliverables, 20))
+        && (!('technologies' in data) || isBoundedStringList(data.technologies, 25))
+        && isOptionalString(data, 'idealFor', 300)
+        && isOptionalString(data, 'typicalTimeline', 120)
+        && isOptionalString(data, 'startingPriceIndicator', 120)
+        && isOptionalString(data, 'featuredDemoSlug', 128);
+    }
+
+    function isValidInteractiveDemo(data) {
+      return data.keys().hasAll(['id', 'title', 'slug', 'subtitle', 'demoType', 'enabled'])
+        && data.keys().hasOnly([
+          'id', 'title', 'slug', 'subtitle', 'serviceId', 'demoType',
+          'enabled', 'telemetryPoints', 'githubRepoUrl', 'liveUrl'
+        ])
+        && isValidId(data.id)
+        && isValidId(data.slug)
+        && isBoundedString(data.title, 1, 160)
+        && isBoundedString(data.subtitle, 1, 500)
+        && data.demoType in ['ecommerce-catalog', 'latency-monitor', 'consensus-visualizer', 'custom-sandbox']
+        && data.enabled is bool
+        && isOptionalString(data, 'serviceId', 128)
+        && (!('telemetryPoints' in data) || (data.telemetryPoints is list && data.telemetryPoints.size() <= 12))
+        && isOptionalString(data, 'githubRepoUrl', 300)
+        && isOptionalString(data, 'liveUrl', 300);
+    }
+
+    function isValidProject(data) {
+      return data.keys().hasAll(['id', 'name', 'slug', 'description', 'status', 'year', 'category', 'order'])
+        && data.keys().hasOnly([
+          'id', 'name', 'slug', 'description', 'problemSolved', 'architectureHighlights',
+          'technologies', 'githubUrl', 'liveUrl', 'featured', 'status', 'year',
+          'category', 'order', 'demoSlug'
+        ])
+        && isValidId(data.id)
+        && isValidId(data.slug)
+        && isBoundedString(data.name, 1, 160)
+        && isBoundedString(data.description, 1, 1000)
+        && isOptionalString(data, 'problemSolved', 1500)
+        && (!('architectureHighlights' in data) || isBoundedStringList(data.architectureHighlights, 20))
+        && (!('technologies' in data) || isBoundedStringList(data.technologies, 25))
+        && isOptionalString(data, 'githubUrl', 300)
+        && isOptionalString(data, 'liveUrl', 300)
+        && (!('featured' in data) || data.featured is bool)
+        && data.status in ['Featured', 'Open Source', 'In Progress', 'Archived']
+        && isBoundedString(data.year, 4, 16)
+        && data.category in ['Backend & Systems', 'Machine Learning', 'Developer Tools', 'Web & Frontend']
+        && data.order is number
+        && isOptionalString(data, 'demoSlug', 128);
+    }
+
+    function isValidCaseStudy(data) {
+      return data.keys().hasAll(['id', 'projectId', 'clientOrContext', 'executiveSummary', 'problemStatement'])
+        && data.keys().hasOnly([
+          'id', 'projectId', 'clientOrContext', 'executiveSummary', 'problemStatement',
+          'architectureFlow', 'architecturalDecisions', 'metricsAchieved', 'testimonial'
+        ])
+        && isValidId(data.id)
+        && isValidId(data.projectId)
+        && isBoundedString(data.clientOrContext, 1, 300)
+        && isBoundedString(data.executiveSummary, 1, 1500)
+        && isBoundedString(data.problemStatement, 1, 2000)
+        && (!('architectureFlow' in data) || (data.architectureFlow is list && data.architectureFlow.size() <= 15))
+        && (!('architecturalDecisions' in data) || (data.architecturalDecisions is list && data.architecturalDecisions.size() <= 15))
+        && (!('metricsAchieved' in data) || (data.metricsAchieved is list && data.metricsAchieved.size() <= 15))
+        && (!('testimonial' in data) || data.testimonial is map);
+    }
+
+    function isValidExperience(data) {
+      return data.keys().hasAll(['id', 'organization', 'role', 'duration', 'order'])
+        && data.keys().hasOnly([
+          'id', 'organization', 'role', 'location', 'duration', 'startDate',
+          'endDate', 'description', 'responsibilities', 'technologies', 'achievements', 'order'
+        ])
+        && isValidId(data.id)
+        && isBoundedString(data.organization, 1, 160)
+        && isBoundedString(data.role, 1, 160)
+        && isOptionalString(data, 'location', 120)
+        && isBoundedString(data.duration, 1, 120)
+        && isOptionalString(data, 'startDate', 32)
+        && isOptionalString(data, 'endDate', 32)
+        && isOptionalString(data, 'description', 1500)
+        && (!('responsibilities' in data) || isBoundedStringList(data.responsibilities, 20))
+        && (!('technologies' in data) || isBoundedStringList(data.technologies, 25))
+        && (!('achievements' in data) || isBoundedStringList(data.achievements, 20))
+        && data.order is number;
+    }
+
+    function isValidBlogPost(data) {
+      return data.keys().hasAll(['id', 'title', 'slug', 'excerpt', 'content', 'category', 'status', 'publishedAt'])
+        && data.keys().hasOnly([
+          'id', 'title', 'slug', 'excerpt', 'content', 'coverImage', 'category',
+          'tags', 'status', 'publishedAt', 'readingTime', 'author', 'seoTitle',
+          'seoDescription', 'views', 'relatedServiceSlug'
+        ])
+        && isValidId(data.id)
+        && isValidId(data.slug)
+        && isBoundedString(data.title, 1, 240)
+        && isBoundedString(data.excerpt, 1, 600)
+        && isBoundedString(data.content, 1, 60000)
+        && isOptionalString(data, 'coverImage', 500)
+        && data.category in ['Engineering', 'Backend', 'AI / ML', 'Computer Science', 'Architecture', 'Career']
+        && (!('tags' in data) || isBoundedStringList(data.tags, 15))
+        && data.status in ['published', 'draft']
+        && isBoundedString(data.publishedAt, 4, 40)
+        && isOptionalString(data, 'readingTime', 40)
+        && (!('author' in data) || data.author is map)
+        && isOptionalString(data, 'seoTitle', 160)
+        && isOptionalString(data, 'seoDescription', 320)
+        && (!('views' in data) || data.views is number)
+        && isOptionalString(data, 'relatedServiceSlug', 128);
+    }
+
+    function isValidOpportunityLeadBase(data) {
+      return data.keys().hasAll(['createdAt', 'engagementType', 'clientName', 'clientEmail', 'projectDescription', 'status'])
+        && data.keys().hasOnly([
+          'id', 'createdAt', 'engagementType', 'clientName', 'clientEmail',
+          'companyOrProjectName', 'serviceInterest', 'estimatedBudgetRange',
+          'desiredTimeline', 'scheduledSlot', 'projectDescription', 'status', 'notes'
+        ])
+        && data.createdAt is timestamp
+        && data.engagementType in ['freelance', 'consulting', 'fulltime', 'advisory', 'speaking']
+        && isBoundedString(data.clientName, 1, 120)
+        && isValidEmail(data.clientEmail)
+        && isBoundedString(data.projectDescription, 1, 4000)
+        && data.status in ['new', 'contacted', 'scoping', 'won', 'closed']
+        && isOptionalString(data, 'id', 128)
+        && isOptionalString(data, 'companyOrProjectName', 160)
+        && isOptionalString(data, 'serviceInterest', 240)
+        && isOptionalString(data, 'estimatedBudgetRange', 120)
+        && isOptionalString(data, 'desiredTimeline', 120)
+        && isOptionalString(data, 'scheduledSlot', 120)
+        && isOptionalString(data, 'notes', 4000);
+    }
+
+    function isValidPublicLeadCreate(data) {
+      return isValidOpportunityLeadBase(data)
+        && data.status == 'new'
+        && !('notes' in data)
+        && data.createdAt == request.time;
+    }
+
+    function isValidSubscriberAdmin(data) {
+      return data.keys().hasAll(['email', 'source', 'createdAt'])
+        && data.keys().hasOnly(['id', 'email', 'source', 'createdAt'])
+        && isOptionalString(data, 'id', 128)
+        && isValidEmail(data.email)
+        && isBoundedString(data.source, 1, 160)
+        && data.createdAt is timestamp;
+    }
+
+    function isValidSubscriberCreate(data) {
+      return isValidSubscriberAdmin(data)
+        && data.createdAt == request.time;
+    }
+
+    function isValidContactMessageCreate(data) {
+      return data.keys().hasAll(['name', 'email', 'subject', 'message', 'createdAt'])
+        && data.keys().hasOnly(['id', 'name', 'email', 'subject', 'message', 'createdAt'])
+        && isOptionalString(data, 'id', 128)
+        && isBoundedString(data.name, 1, 120)
+        && isValidEmail(data.email)
+        && isBoundedString(data.subject, 1, 240)
+        && isBoundedString(data.message, 1, 4000)
+        && data.createdAt == request.time;
+    }
+
+    // --- Collection Match Blocks ---
+    match /settings/{settingId} {
+      allow get: if isValidId(settingId);
+      allow list: if true;
+      allow create, update: if isAdmin() && isValidId(settingId) && isValidSiteSettings(incoming());
+      allow delete: if isAdmin() && isValidId(settingId);
+    }
+
+    match /employment/{profileId} {
+      allow get: if isValidId(profileId);
+      allow list: if true;
+      allow create, update: if isAdmin() && isValidId(profileId) && isValidEmploymentProfile(incoming());
+      allow delete: if isAdmin() && isValidId(profileId);
+    }
+
+    match /services/{serviceId} {
+      allow get: if isValidId(serviceId);
+      allow list: if true;
+      allow create, update: if isAdmin() && isValidId(serviceId) && isValidServiceOffering(incoming());
+      allow delete: if isAdmin() && isValidId(serviceId);
+    }
+
+    match /demos/{demoId} {
+      allow get: if isValidId(demoId);
+      allow list: if true;
+      allow create, update: if isAdmin() && isValidId(demoId) && isValidInteractiveDemo(incoming());
+      allow delete: if isAdmin() && isValidId(demoId);
+    }
+
+    match /projects/{projectId} {
+      allow get: if isValidId(projectId);
+      allow list: if true;
+      allow create, update: if isAdmin() && isValidId(projectId) && isValidProject(incoming());
+      allow delete: if isAdmin() && isValidId(projectId);
+    }
+
+    match /caseStudies/{caseStudyId} {
+      allow get: if isValidId(caseStudyId);
+      allow list: if true;
+      allow create, update: if isAdmin() && isValidId(caseStudyId) && isValidCaseStudy(incoming());
+      allow delete: if isAdmin() && isValidId(caseStudyId);
+    }
+
+    match /experiences/{experienceId} {
+      allow get: if isValidId(experienceId);
+      allow list: if true;
+      allow create, update: if isAdmin() && isValidId(experienceId) && isValidExperience(incoming());
+      allow delete: if isAdmin() && isValidId(experienceId);
+    }
+
+    match /posts/{postId} {
+      allow get: if isValidId(postId) && (isAdmin() || existing().status == 'published');
+      allow list: if isAdmin() || existing().status == 'published';
+      allow create, update: if isAdmin() && isValidId(postId) && isValidBlogPost(incoming());
+      allow delete: if isAdmin() && isValidId(postId);
+    }
+
+    match /leads/{leadId} {
+      allow get: if isAdmin() && isValidId(leadId);
+      allow list: if isAdmin();
+      allow create: if isValidId(leadId) && (
+        isValidPublicLeadCreate(incoming()) ||
+        (isAdmin() && isValidOpportunityLeadBase(incoming()))
+      );
+      allow update: if isAdmin()
+        && isValidId(leadId)
+        && isValidOpportunityLeadBase(incoming())
+        && incoming().createdAt == existing().createdAt;
+      allow delete: if isAdmin() && isValidId(leadId);
+    }
+
+    match /subscribers/{subscriberId} {
+      allow get: if isAdmin() && isValidId(subscriberId);
+      allow list: if isAdmin();
+      allow create: if isValidId(subscriberId) && (
+        isValidSubscriberCreate(incoming()) ||
+        (isAdmin() && isValidSubscriberAdmin(incoming()))
+      );
+      allow update: if isAdmin()
+        && isValidId(subscriberId)
+        && isValidSubscriberAdmin(incoming())
+        && incoming().createdAt == existing().createdAt;
+      allow delete: if isAdmin() && isValidId(subscriberId);
+    }
+
+    match /contactMessages/{messageId} {
+      allow get: if isAdmin() && isValidId(messageId);
+      allow list: if isAdmin();
+      allow create: if isValidId(messageId) && isValidContactMessageCreate(incoming());
+      allow update: if false;
+      allow delete: if isAdmin() && isValidId(messageId);
+    }
+
+    match /admins/{adminId} {
+      allow get: if isVerifiedUser() && isValidId(adminId) && request.auth.uid == adminId;
+      allow list, create, update, delete: if false;
+    }
+  }
+}
