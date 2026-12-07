@@ -8,6 +8,9 @@ interface ContactProps {
   settings: SiteSettings;
 }
 
+const WEB3FORMS_ENDPOINT = 'https://api.web3forms.com/submit';
+const WEB3FORMS_ACCESS_KEY = 'bc18f705-490a-4873-85d1-8c5a8b55bc8f';
+
 export const Contact: React.FC<ContactProps> = ({ settings }) => {
   const { toast } = useToast();
   const [copied, setCopied] = useState(false);
@@ -27,21 +30,51 @@ export const Contact: React.FC<ContactProps> = ({ settings }) => {
     setTimeout(() => setCopied(false), 2500);
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    if (!form.name.trim() || !form.email.trim() || !form.message.trim()) {
+    const trimmedName = form.name.trim();
+    const trimmedEmail = form.email.trim();
+    const trimmedSubject = form.subject.trim() || 'General Inquiry';
+    const trimmedMessage = form.message.trim();
+
+    if (!trimmedName || !trimmedEmail || !trimmedMessage) {
       toast('Please fill in all required fields.', 'error');
       return;
     }
 
     setIsSubmitting(true);
     try {
-      await api.submitContact({
-        name: form.name.trim(),
-        email: form.email.trim(),
-        subject: form.subject.trim() || 'General Inquiry',
-        message: form.message.trim(),
+      const formData = new FormData(e.currentTarget);
+      formData.append('access_key', WEB3FORMS_ACCESS_KEY);
+      formData.set('name', trimmedName);
+      formData.set('email', trimmedEmail);
+      formData.set('subject', trimmedSubject);
+      formData.set('message', trimmedMessage);
+
+      const response = await fetch(WEB3FORMS_ENDPOINT, {
+        method: 'POST',
+        body: formData,
       });
+
+      const data = (await response.json().catch(() => null)) as {
+        success?: boolean;
+        message?: string;
+      } | null;
+
+      if (!response.ok || !data?.success) {
+        throw new Error(data?.message || 'Web3Forms submission failed');
+      }
+
+      // Best-effort Firestore log; never fail the contact submission if Firestore is unavailable.
+      void api
+        .submitContact({
+          name: trimmedName,
+          email: trimmedEmail,
+          subject: trimmedSubject,
+          message: trimmedMessage,
+        })
+        .catch(() => {});
+
       setSubmitted(true);
       toast('Message dispatched successfully. I will get back to you shortly.', 'success');
       setForm({ name: '', email: '', subject: '', message: '' });
@@ -168,7 +201,13 @@ export const Contact: React.FC<ContactProps> = ({ settings }) => {
                 </button>
               </div>
             ) : (
-              <form onSubmit={handleSubmit} className="space-y-4">
+              <form
+                name="contact_form"
+                id="contact-form"
+                onSubmit={handleSubmit}
+                className="space-y-4"
+              >
+
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
                     <label htmlFor="name" className="block text-xs font-mono uppercase text-[#555555] mb-1.5">
@@ -176,11 +215,12 @@ export const Contact: React.FC<ContactProps> = ({ settings }) => {
                     </label>
                     <input
                       id="name"
+                      name="name"
                       type="text"
                       required
                       value={form.name}
                       onChange={(e) => setForm({ ...form, name: e.target.value })}
-                      placeholder="Ada Lovelace"
+                      placeholder="Your Name"
                       className="w-full px-3.5 py-2 text-xs text-[#171717] bg-[#FDFDFD] border border-[#DCDCDC] rounded focus:border-[#1B4332] focus:outline-none transition-colors"
                     />
                   </div>
@@ -191,11 +231,12 @@ export const Contact: React.FC<ContactProps> = ({ settings }) => {
                     </label>
                     <input
                       id="email"
+                      name="email"
                       type="email"
                       required
                       value={form.email}
                       onChange={(e) => setForm({ ...form, email: e.target.value })}
-                      placeholder="ada@example.com"
+                      placeholder="Your Email"
                       className="w-full px-3.5 py-2 text-xs text-[#171717] bg-[#FDFDFD] border border-[#DCDCDC] rounded focus:border-[#1B4332] focus:outline-none transition-colors"
                     />
                   </div>
@@ -207,6 +248,7 @@ export const Contact: React.FC<ContactProps> = ({ settings }) => {
                   </label>
                   <input
                     id="subject"
+                    name="subject"
                     type="text"
                     value={form.subject}
                     onChange={(e) => setForm({ ...form, subject: e.target.value })}
@@ -221,11 +263,12 @@ export const Contact: React.FC<ContactProps> = ({ settings }) => {
                   </label>
                   <textarea
                     id="message"
+                    name="message"
                     required
                     rows={5}
                     value={form.message}
                     onChange={(e) => setForm({ ...form, message: e.target.value })}
-                    placeholder="Write your note or question here..."
+                    placeholder="Say Hello..."
                     className="w-full px-3.5 py-2 text-xs text-[#171717] bg-[#FDFDFD] border border-[#DCDCDC] rounded focus:border-[#1B4332] focus:outline-none transition-colors resize-y"
                   />
                 </div>
