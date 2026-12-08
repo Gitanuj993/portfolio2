@@ -16,6 +16,9 @@ interface OpportunityPortalProps {
   preselectedService?: ServiceOffering | null;
 }
 
+const WEB3FORMS_ENDPOINT = 'https://api.web3forms.com/submit';
+const WEB3FORMS_ACCESS_KEY = 'bd4dcc4f-146d-4ec9-acdb-014cfe48b0f3';
+
 export const OpportunityPortal: React.FC<OpportunityPortalProps> = ({
   settings,
 }) => {
@@ -33,6 +36,7 @@ export const OpportunityPortal: React.FC<OpportunityPortalProps> = ({
     locationMode: 'Remote / Hybrid / On-Site',
     message: '',
   });
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [hireSubmitted, setHireSubmitted] = useState(false);
 
   useEffect(() => {
@@ -47,24 +51,73 @@ export const OpportunityPortal: React.FC<OpportunityPortalProps> = ({
     });
   }, []);
 
-  const handleHireSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    if (!hireForm.name.trim() || !hireForm.email.trim() || !hireForm.message.trim()) {
-      toast('Please provide your name, email, and role details.', 'error');
+    const trimmedName = hireForm.name.trim();
+    const trimmedEmail = hireForm.email.trim();
+    const trimmedCompany = hireForm.company.trim() || 'Not specified';
+    const trimmedRoleTitle = hireForm.roleTitle.trim() || 'Software Engineer / Backend Intern';
+    const trimmedMessage = hireForm.message.trim();
+
+    if (!trimmedName || !trimmedEmail || !trimmedMessage) {
+      toast('Please fill in all required fields.', 'error');
       return;
     }
-    await api.createLead({
-      engagementType: 'fulltime',
-      clientName: hireForm.name.trim(),
-      clientEmail: hireForm.email.trim(),
-      companyOrProjectName: hireForm.company.trim() || undefined,
-      serviceInterest: hireForm.roleTitle.trim() || 'Software Engineer / Backend Intern',
-      estimatedBudgetRange: 'Internship / Full-Time Role',
-      desiredTimeline: hireForm.locationMode,
-      projectDescription: hireForm.message.trim(),
-    });
-    setHireSubmitted(true);
-    toast('Hiring inquiry received. Thank you for reaching out.', 'success');
+
+    setIsSubmitting(true);
+    try {
+      const formData = new FormData(e.currentTarget);
+      formData.append('access_key', WEB3FORMS_ACCESS_KEY);
+      formData.set('name', trimmedName);
+      formData.set('email', trimmedEmail);
+      formData.set('company', trimmedCompany);
+      formData.set('roleTitle', trimmedRoleTitle);
+      formData.set('subject', `Hiring Inquiry: ${trimmedRoleTitle} (${trimmedCompany})`);
+      formData.set('message', trimmedMessage);
+
+      const response = await fetch(WEB3FORMS_ENDPOINT, {
+        method: 'POST',
+        body: formData,
+      });
+
+      const data = (await response.json().catch(() => null)) as {
+        success?: boolean;
+        message?: string;
+      } | null;
+
+      if (!response.ok || !data?.success) {
+        throw new Error(data?.message || 'Web3Forms submission failed');
+      }
+
+      // // Best-effort Firestore lead log; never fail the Web3Forms submission if Firestore is unavailable.
+      // void api
+      //   .createLead({
+      //     engagementType: 'fulltime',
+      //     clientName: trimmedName,
+      //     clientEmail: trimmedEmail,
+      //     companyOrProjectName: hireForm.company.trim() || undefined,
+      //     serviceInterest: trimmedRoleTitle,
+      //     estimatedBudgetRange: 'Internship / Full-Time Role',
+      //     desiredTimeline: hireForm.locationMode,
+      //     projectDescription: trimmedMessage,
+      //   })
+      //   .catch(() => {});
+
+      setHireSubmitted(true);
+      toast('Hiring inquiry received. Thank you for reaching out.', 'success');
+      setHireForm({
+        name: '',
+        email: '',
+        company: '',
+        roleTitle: '',
+        locationMode: 'Remote / Hybrid / On-Site',
+        message: '',
+      });
+    } catch {
+      toast('Failed to dispatch message. Please email me directly.', 'error');
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -175,17 +228,19 @@ export const OpportunityPortal: React.FC<OpportunityPortalProps> = ({
                   </button>
                 </div>
               ) : (
-                <form onSubmit={handleHireSubmit} className="space-y-4">
+                <form onSubmit={handleSubmit} className="space-y-4">
                   <h4 className="text-sm font-semibold text-[#171717]">
                     Direct Recruiter &amp; Hiring Team Outreach
                   </h4>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
-                      <label className="block text-[11px] font-mono uppercase text-[#555555] mb-1">
+                      <label htmlFor="hire-name" className="block text-[11px] font-mono uppercase text-[#555555] mb-1">
                         Your Name *
                       </label>
                       <input
+                        id="hire-name"
+                        name="name"
                         type="text"
                         required
                         value={hireForm.name}
@@ -199,6 +254,8 @@ export const OpportunityPortal: React.FC<OpportunityPortalProps> = ({
                         Work Email *
                       </label>
                       <input
+                        id="hire-email"
+                        name="email"
                         type="email"
                         required
                         value={hireForm.email}
@@ -215,6 +272,8 @@ export const OpportunityPortal: React.FC<OpportunityPortalProps> = ({
                         Company &amp; Team
                       </label>
                       <input
+                        id="hire-company"
+                        name="company"
                         type="text"
                         value={hireForm.company}
                         onChange={(e) => setHireForm({ ...hireForm, company: e.target.value })}
@@ -227,6 +286,8 @@ export const OpportunityPortal: React.FC<OpportunityPortalProps> = ({
                         Role Title
                       </label>
                       <input
+                        id="hire-role-title"
+                        name="roleTitle"
                         type="text"
                         value={hireForm.roleTitle}
                         onChange={(e) => setHireForm({ ...hireForm, roleTitle: e.target.value })}
@@ -237,10 +298,12 @@ export const OpportunityPortal: React.FC<OpportunityPortalProps> = ({
                   </div>
 
                   <div>
-                    <label className="block text-[11px] font-mono uppercase text-[#555555] mb-1">
+                    <label htmlFor="hire-message" className="block text-[11px] font-mono uppercase text-[#555555] mb-1">
                       Role Context / Interview Details *
                     </label>
                     <textarea
+                      id="hire-message"
+                      name="message"
                       required
                       rows={4}
                       value={hireForm.message}
@@ -252,10 +315,11 @@ export const OpportunityPortal: React.FC<OpportunityPortalProps> = ({
 
                   <button
                     type="submit"
-                    className="px-5 py-2.5 text-xs font-medium bg-[#171717] hover:bg-[#1B4332] text-white rounded-xs transition-colors inline-flex items-center gap-2"
+                    disabled={isSubmitting}
+                    className="px-5 py-2.5 text-xs font-medium bg-[#171717] hover:bg-[#1B4332] disabled:opacity-50 text-white rounded-xs transition-colors inline-flex items-center gap-2"
                   >
                     <Send className="w-3.5 h-3.5" />
-                    <span>Send Role Inquiry</span>
+                    <span>{isSubmitting ? 'Sending...' : 'Send Role Inquiry'}</span>
                   </button>
                 </form>
               )}
