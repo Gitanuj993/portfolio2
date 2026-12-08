@@ -1,6 +1,6 @@
 export type ProjectStatus = 'Featured' | 'Open Source' | 'In Progress' | 'Archived';
 
-export type EngagementType = 'freelance' | 'consulting' | 'fulltime' | 'advisory' | 'speaking';
+export type EngagementType = 'freelance' | 'consulting' | 'fulltime' | 'advisory' | 'Communication';
 
 export interface Project {
   id: string;
