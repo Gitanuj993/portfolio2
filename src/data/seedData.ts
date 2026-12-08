@@ -14,9 +14,9 @@ import {
 export const INITIAL_SETTINGS: SiteSettings = {
   name: '@Gitanuj993 | AT',
   role: 'Software Engineer | Backend & Full-Stack Development | Problem Solving',
-  headline: 'Turning ideas into working software products through solid fundamentals and practical engineering.',
-  subheadline: 'Computer Science Engineering student exploring AI/ML, backend APIs, and system design — building reliable software that solves real-world problems.',
-  bioShort: 'Computer Science Engineering student focused on backend engineering, full-stack development, application architecture, and applied AI/ML. Open to SWE internships, SDE roles, and backend opportunities.',
+  headline: 'Turning ideas into working software products.',
+  subheadline: 'Background in Computer Science & Engineering works on backend APIs, and system design — purpose of building reliable software that solves real-world problems.',
+  bioShort: 'In Computer Science Engineering focused on backend engineering, full-stack development, application architecture, and applied AI/ML. Open to SWE internships,Database development, SDE roles, and backend opportunities.',
   bioFull: [
     'I turn ideas into working software products by combining problem-solving, solid engineering fundamentals, and practical implementation.',
     'I am a Computer Science Engineering student focused on software engineering, backend development, and building technology that solves real-world problems. I like understanding how systems work under the hood: breaking down complex problems, comparing approaches, and turning them into functional, maintainable solutions.',
@@ -25,13 +25,13 @@ export const INITIAL_SETTINGS: SiteSettings = {
   currentlyBuilding: 'LaptopCheck, Create-Resumes & PRAVYON — practical diagnostics, web tools, and ML pipelines',
   currentlyLearning: 'Data Structures & Algorithms, backend API design (auth, validation, testing), and SQL optimization',
   currentlyExploring: 'System design, software architecture, scalable applications, and applied AI / Machine Learning',
-  email: 'gitanuj993@gmail.com',
+  email: 'gleuser83@gmail.com',
   githubUrl: 'https://github.com/Gitanuj993',
-  linkedinUrl: 'https://linkedin.com',
-  xUrl: 'https://x.com',
+  linkedinUrl: 'https://linkedin.com/in/gitanuj993',
+  xUrl: 'https://x.com/gitanuj993',
   resumeUrl: '#hire-me',
   location: 'Computer Science Engineering · Open to Remote & Relocation',
-  seoTitle: '@Gitanuj993 | AT — Software Engineer | Backend & Full-Stack',
+  seoTitle: '@Gitanuj993 | AT — Software Engineer | Backend & Full-Stack Developer',
   seoDescription: 'Portfolio of @Gitanuj993 | AT: Computer Science Engineering student building LaptopCheck, Create-Resumes, and PRAVYON with backend APIs, full-stack systems, and AI/ML.',
   statusTicker: 'Open to SWE Internships, SDE Roles & Backend Engineering Opportunities'
 };
